@@ -31,7 +31,7 @@ import { readOnlyEnv, legacyAliasesEnv } from '../config.js';
 // Tool modules are NOT imported here (#906). The manifest below names each
 // one and loads it through a thunk, so a module whose registration key is
 // inactive is never evaluated. A static `import { registerXTools }` would
-// force evaluation of all 71 modules before the toolset gate could answer —
+// force evaluation of all 72 modules before the toolset gate could answer —
 // which is why trimming the surface used to shrink the payload without
 // shrinking startup or RSS. See RegistrarSpec and loadManifestRegistrars.
 import { formatReceipt, MAX_RECEIPTS, RECEIPT_ID_PATTERN, RECEIPT_ID_SHAPE, receiptMissMessage, verifyReceipt } from '../receipts.js';
@@ -1375,45 +1375,43 @@ export interface GatedSurface {
 }
 
 /**
- * The env vars whose presence enlarges the AGGREGATE surface (#1493) — the
- * aggregate-level counterpart of the per-module `gatedSurface` above.
+ * Every env var that enlarges the AGGREGATE surface, derived from the manifest.
  *
- * Derived from the manifest rather than typed here, for the same reason the
- * per-module figures live on the entries they describe: a second hand-typed
- * list of env vars is a list that can name a gate the manifest no longer
- * declares, and it would fail silently — the survey would find no gated
- * modules and report a default surface as if it were the only one.
+ * Sorted and de-duplicated, so the order a caption prints is stable and one
+ * module naming another module's flag cannot make it appear twice. A flag that
+ * is not a plausible env-var name is a manifest typo and throws here rather than
+ * producing a census pass that sets a variable nothing reads.
  *
- * A length other than 0 or 1 is a manifest the aggregate gate cannot honestly
- * cover, so it throws rather than picking one: two flags means two opt-in
- * surfaces, and sizing the budget for one of them is the defect #1493 reports
- * in a new place.
+ * This used to refuse more than one flag, because `surface-census.mjs` measured
+ * the opt-in by flipping one hard-coded variable: a second declared flag would
+ * have captioned the table with a surface it never measured. v4 M1 needed a
+ * second one (`SPOTIFY_MCP_V4_DISCOVER`), and the fix the old error message
+ * prescribed was to teach the census — it now flips every flag this function
+ * returns, in the same pass, so the caption and the measurement cannot disagree
+ * again.
  */
 export function aggregateGatedEnvVars(): readonly string[] {
   const flags = [...new Set(REGISTRAR_MANIFEST.filter((entry) => entry.gatedSurface).map((entry) => entry.gatedSurface!.gatedBy))].sort();
-  assertSingleAggregateGatedFlag(flags);
+  assertAggregateGatedFlags(flags);
   return flags;
 }
 
 /**
  * The invariant behind `aggregateGatedEnvVars`, split out so it is testable.
  *
- * The census LABELS the opted-in table from the declared flags but MEASURES it
- * by flipping the one flag it knows (`surface-census.mjs`). A second declared
- * flag would publish a table captioned with both while measuring only one — a
- * figure describing an installation that does not exist. This claim used to live
- * in four comments and no code, so a second flag would have shipped silently,
- * and the test that "pinned" it was a `deepEqual` on a constant that reads the
- * same whether or not the guard exists.
+ * The load-bearing property is no longer "there is only one flag" — it is that
+ * every flag is usable: a truthy, non-empty env-var name that the census can
+ * set. The census derives its list from this same function, so the caption and
+ * the measurement come from one source.
  */
-export function assertSingleAggregateGatedFlag(flags: readonly string[]): void {
-  if (flags.length > 1) {
-    throw new Error(
-      `aggregateGatedEnvVars: ${flags.length} gated flags declared (${flags.join(', ')}). ` +
-        'The aggregate opt-in measurement flips exactly one known flag, so a second ' +
-        'declared flag would caption the table with a surface it never measured. ' +
-        'Teach surface-census.mjs to measure the new flag before declaring it.',
-    );
+export function assertAggregateGatedFlags(flags: readonly string[]): void {
+  for (const flag of flags) {
+    if (typeof flag !== 'string' || flag.trim() === '') {
+      throw new Error(
+        `aggregateGatedEnvVars: \`${String(flag)}\` is not an env-var name — a gatedSurface whose ` +
+          'gatedBy names nothing would be measured by setting a variable no module reads.',
+      );
+    }
   }
 }
 
@@ -2101,6 +2099,30 @@ export const REGISTRAR_MANIFEST: readonly RegistrarManifestEntry[] = [
   // The derived ceiling (tools +1, bytes x1.1) is unchanged as a formula; only
   // the baseline moved.
   manifestEntry('swarm3meta', 'swarm3meta', lazyModule('./swarm3_meta.js', 'registerSwarm3MetaTools'), [5, 3904], { alwaysActive: true, scopeKey: 'catalog', readOnlySafe: true }),
+  // v4 M1: the catalog front door. `alwaysActive` for the same reason
+  // `swarm3meta` carries it — a trimmed session is exactly where an agent most
+  // needs a way to ask "what can this server do", and a front door that a
+  // toolset trim removes is not a front door.
+  //
+  // It registers nothing unless `SPOTIFY_MCP_V4_DISCOVER` is truthy, so the
+  // default surface is unchanged and the flag-off session pays 0 tools. The
+  // baseline below describes the flag-ON surface: the module's ceiling is
+  // measured against what it registers, and a session with the flag off sits at
+  // 0, well inside it.
+  //
+  // House rule (see manifestEntry): the baseline is ZEROED, the gate is allowed
+  // to fail with the real measured figure, and that figure is written back —
+  // never a hand-guessed number.
+  // The flag-OFF session registers nothing, so the baseline is zero and the
+  // ceiling is derived from the gated surface — the same shape every other
+  // opt-in module uses (`gatedSurface` is sized by the larger of the two, so a
+  // flag-on session clears the same ceiling a flag-off one does).
+  manifestEntry('discover', 'discover', lazyModule('./discover.js', 'registerDiscoverTools'), [0, 0], {
+    alwaysActive: true,
+    scopeKey: 'catalog',
+    readOnlySafe: true,
+    gatedSurface: { gatedBy: 'SPOTIFY_MCP_V4_DISCOVER', toolCount: 1, schemaBytes: 1088 },
+  }),
   // #598. `alwaysActive` for the same reason `swarm3meta` above carries it:
   // the DEFAULT session serves the `prompts` set, and `dj` /
   // `playlist_from_mood` / `discover_weekly_alternative` / `crate_digging` now
@@ -2648,8 +2670,8 @@ function owningModuleKey(metadata: ServerModuleMetadata, toolName: string): stri
 /**
  * The MCP SDK aborts a duplicate registration with `Tool <name> is already
  * registered`, which names the collision and nothing about who caused it. In a
- * 71-module manifest the stack points at the second registration, so the report
- * leaves the reader to work out which of the other 70 modules owns the name —
+ * 72-module manifest the stack points at the second registration, so the report
+ * leaves the reader to work out which of the other 71 modules owns the name —
  * and startup dies before any test can add that context. #662 wants both
  * modules named, so recover the name from the SDK's own message and annotate.
  *

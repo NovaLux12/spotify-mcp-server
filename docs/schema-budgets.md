@@ -131,17 +131,17 @@ Headroom is **15,626B** of the 621,000B enforced limit — 2.5% — so the aggre
 
 The limit above is enforced at startup against whichever surface the process
 registered, so the figure that matters is the one for the surface you run.
-With `SPOTIFY_MCP_EXPERIMENTAL_ANALYTICS` set, that is:
+With `SPOTIFY_MCP_EXPERIMENTAL_ANALYTICS`, `SPOTIFY_MCP_V4_DISCOVER` set, that is:
 
 | Opted-in surface (`tools/list`) | Value | Where it comes from |
 |---|---:|---|
-| `SPOTIFY_MCP_EXPERIMENTAL_ANALYTICS=1` | 615,362B | 573 tools — the same measurement, registered with the opt-in on |
-| Added by the opt-in | 9,988B | +11 tools over the default surface, measured rather than summed (see below) |
-| Headroom with the opt-in | 5,638B | 0.9% of the enforced limit — **effectively exhausted** |
+| `SPOTIFY_MCP_EXPERIMENTAL_ANALYTICS=1` + `SPOTIFY_MCP_V4_DISCOVER=1` | 616,549B | 574 tools — the same measurement, registered with every declared opt-in on |
+| Added by the opt-in | 11,175B | +12 tools over the default surface, measured rather than summed (see below) |
+| Headroom with the opt-in | 4,451B | 0.7% of the enforced limit — **effectively exhausted** |
 
-The default surface reports 2.77× as much room — 15,626B against the opt-in's 5,638B. Neither surface breaches the limit today; an opted-in install is simply the one with less room to grow.
+The default surface reports 3.51× as much room — 15,626B against the opt-in's 4,451B. Neither surface breaches the limit today; an opted-in install is simply the one with less room to grow.
 
-The byte figure is measured, not derived from the manifest. The per-module `gatedSurface` byte deltas sum to **8,683B** against a measured **9,988B**, a 1,305B shortfall: the per-module budget charges description + input schema + output schema, while the aggregate charges every tool's name, title, annotations, execution and `_meta` as well. A derived ceiling would under-report by more than a kilobyte. The tool count has no such gap — the manifest declares 11 and the measurement finds 11 — so it is cross-checked rather than measured twice.
+The byte figure is measured, not derived from the manifest. The per-module `gatedSurface` byte deltas sum to **9,771B** against a measured **11,175B**, a 1,404B shortfall: the per-module budget charges description + input schema + output schema, while the aggregate charges every tool's name, title, annotations, execution and `_meta` as well. A derived ceiling would under-report by more than a kilobyte. The tool count has no such gap — the manifest declares 12 and the measurement finds 12 — so it is cross-checked rather than measured twice.
 
 Regenerate with `npm run count:tools -- --write`. `--check` fails when any
 figure above stops matching the constants or the live measurement, so a
@@ -200,6 +200,7 @@ than maintained.
 | doctor | 1 | 825 | 1 | 825 | 2 | 908 |
 | accounts | 2 | 1,644 | 2 | 1,644 | 3 | 1,809 |
 | swarm3meta | 5 | 3,904 | 5 | 3,904 | 6 | 4,295 |
+| discover | 0 | 0 | 0 | 0 | 2 | 1,197 |
 | moodexpand | 1 | 987 | 1 | 987 | 2 | 1,086 |
 | libraryanalytics | 3 | 2,498 | 3 | 2,498 | 5 | 3,687 |
 | portability | 11 | 10,453 | 11 | 10,453 | 12 | 11,499 |

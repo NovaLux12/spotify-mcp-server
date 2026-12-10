@@ -106,7 +106,7 @@ Resources are registered through `server.resource(...)` as fixed `spotify://` UR
 ## Module map
 
 <!-- BEGIN:generated surface-census -->
-A server started with no `SPOTIFY_MCP_TOOLSETS` registers **131 tools** (150,111 bytes of schema) — the curated default surface (#889). `SPOTIFY_MCP_TOOLSETS=all` registers all **562 tools**, along with **17 fixed resources**, **28 resource templates**, and **14 prompts**. Toolsets and production gates can trim a configured host further; both figures describe a real production `tools/list` after finalizers. The tool surface is attributed to 71 files under `src/tools/`.
+A server started with no `SPOTIFY_MCP_TOOLSETS` registers **131 tools** (150,111 bytes of schema) — the curated default surface (#889). `SPOTIFY_MCP_TOOLSETS=all` registers all **562 tools**, along with **17 fixed resources**, **28 resource templates**, and **14 prompts**. Toolsets and production gates can trim a configured host further; both figures describe a real production `tools/list` after finalizers. The tool surface is attributed to 72 files under `src/tools/`.
 <!-- END:generated surface-census -->
 
 The table is generated from every TypeScript file recursively under `src/`, including nested `lib/`, `resources/`, `prompts/`, `tools/`, and `types/` modules. Tool counts come from real registrations (including loop factories). `Schema bytes` is what that file's tools add to a host's `tools/list` payload — the same per-module measurement `docs/schema-budgets.md` gates, and `—` for a runtime module that registers no tools.
@@ -127,6 +127,10 @@ That column replaced a per-file line count (#1398), and why is worth keeping: a 
 | `src/cache.ts` | Tiny LRU + TTL cache used by SpotifyClient for immutable catalog reads (#54). (0 registered tools) | — |
 | `src/cachepersist.ts` | Optional cross-process persistence for the immutable read cache (#893, A16-019). (0 registered tools) | — |
 | `src/cancellation.ts` | Per-request cancellation context for MCP `tools/call` (#676). (0 registered tools) | — |
+| `src/catalog/descriptors.ts` | Curated descriptors layered over the derived ones (v4 M1). (0 registered tools) | — |
+| `src/catalog/index.ts` | The capability catalog (v4 M1). (0 registered tools) | — |
+| `src/catalog/rank.ts` | Catalog ranking (v4 M1) — deterministic, no model, no network. (0 registered tools) | — |
+| `src/catalog/types.ts` | The capability catalog's types (v4 M1). (0 registered tools) | — |
 | `src/chunk.ts` | The batch-size policy for the whole server, in one place (#512, #583). (0 registered tools) | — |
 | `src/cli/args.ts` | The argument vocabulary every `spotify-mcp` subcommand shares (#606). (0 registered tools) | — |
 | `src/cli/call.ts` | `spotify-mcp call <tool> [--args '<json>']` — run one tool without a host (#606). (0 registered tools) | — |
@@ -189,6 +193,7 @@ That column replaced a per-file line count (#1398), and why is worth keeping: a 
 | `src/tools/browse.ts` | Runtime module for src/tools/browse.ts. (1 registered tool) | 436 |
 | `src/tools/catalog.ts` | Runtime module for src/tools/catalog.ts. (31 registered tools) | 27,222 |
 | `src/tools/confirm.ts` | Elicitation-gated confirmation for destructive playlist operations (#111 item 5). (0 registered tools) | — |
+| `src/tools/discover.ts` | `discover` — the catalog front door (v4 M1). (0 registered tools) | 0 |
 | `src/tools/doctortool.ts` | spotify_doctor (#111 idea 9 + #228): the diagnostic report, as an in-server TOOL so MCP agents can self-diagnose the most common failure class — missing/expired tokens, scope gaps between the auth-time grant and the write tools exposed by the active toolsets, Premium gating they cannot introspect, and an active rate-limit cooldown. (1 registered tool) | 825 |
 | `src/tools/encoding.ts` | #694 — one encoding contract for host-native argument encodings. (0 registered tools) | — |
 | `src/tools/episodemgmt.ts` | episodemgmt (#204, #187, #230): archive_played_episodes. mark_episode_played was removed in #230 — PUT /me/episodes/{id} with resume_point is not a real Spotify endpoint (real endpoint is PUT /me/episodes?ids= to save). The tool swallowed 404s and reported ok:true, which was phantom success. Removed per #85 precedent. (1 registered tool) | 1,139 |

@@ -220,6 +220,7 @@
       "inspect_tool",
       "toolset_report"
     ],
+    "discover": [],
     "moodexpand": [
       "expand_mood_to_queries"
     ],
