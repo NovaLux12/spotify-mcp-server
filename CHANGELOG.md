@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.2](https://github.com/NovaLux12/spotify-mcp-server/compare/v3.1.1...v3.1.2) (2026-12-10)
+
+
+### Tests
+
+* **eval:** M0 agent-ergonomics baseline harness ([#1699](https://github.com/NovaLux12/spotify-mcp-server/issues/1699)) ([7d11112](https://github.com/NovaLux12/spotify-mcp-server/commit/7d11112c3695c764b1894a0dbd6e815ba46e77d7))
+
 ## [3.1.1](https://github.com/NovaLux12/spotify-mcp-server/compare/v3.1.0...v3.1.1) (2026-10-18)
 
 
