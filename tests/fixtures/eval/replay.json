@@ -1,0 +1,26 @@
+{
+  "_comment": [
+    "Deterministic decisions for scripts/agent-eval.mjs --chooser=replay.",
+    "Exercises the harness offline: one accepted call, one ambiguity trap,",
+    "and one permitted clarification. Run it with --only so every selected",
+    "intent has an entry — a missing entry is a ChooserError, never a silent",
+    "stop:",
+    "  node scripts/agent-eval.mjs --chooser=replay --fixture=tests/fixtures/eval/replay.json --only=search-artist-tracks,trap-whats-new,trap-find-that-album --out=/tmp/eval-replay.json",
+    "Every entry that calls a tool ends with an `answer`, because the runner",
+    "keeps asking until the agent stops or the turn ceiling is reached — a",
+    "fixture that only supplies the call runs out and reports an error, which",
+    "is the correct behaviour and an unhelpful fixture.",
+    "The intents still really call the tools, so this needs a build and a token."
+  ],
+  "search-artist-tracks": [
+    { "kind": "tool", "name": "search", "args": { "query": "Daft Punk", "limit": 5 } },
+    { "kind": "answer", "text": "Here are five Daft Punk tracks." }
+  ],
+  "trap-whats-new": [
+    { "kind": "tool", "name": "whats_new", "args": {} },
+    { "kind": "answer", "text": "You have new releases from artists you follow." }
+  ],
+  "trap-find-that-album": [
+    { "kind": "answer", "text": "Which album do you mean — title, or the artist it's by?" }
+  ]
+}
