@@ -103,3 +103,64 @@ Both files are gitignored. This document is the durable record.
 Measurements drift with the model. Re-run against the same model before
 comparing a v4 surface to this table; a different model is a different
 measurement, not a regression.
+
+---
+
+# M1 attempt — `discover` (2026-12-10)
+
+The same corpus, same model, with `SPOTIFY_MCP_V4_DISCOVER=1` and
+`--discover-prep` (which treats `discover` as legitimate preparation, so a
+discover-then-call flow is scored on the call it chose and the extra turn is
+still counted).
+
+## It measured a throttled account, not the design
+
+| metric | M0 baseline | M1 run |
+|---|---:|---:|
+| correct | 67.5% | 37.5% |
+| tool family | 75.0% | 71.1% |
+| call returned data | 88.9% | **48.1%** |
+| mean turns | 1.73 | 2.27 |
+| traps | 66.7% | 50.0% |
+
+**These two columns are not comparable and the second one should not be quoted.**
+The run recorded **59 `timeout: tools/call` failures across 22 of the 40 rows** —
+every one at the harness's 120-second bound. The account was being throttled
+mid-run: the server waits out Spotify's `Retry-After` (the earlier M0 run saw
+`Retry-After: 85447`), and a wait that long is indistinguishable from a hang at
+a 120-second deadline. The API answered a probe in 0.5 s again afterwards.
+
+That is why "call returned data" halves. A tool that hangs is scored as a miss,
+correctly — a user gets nothing — but the cause is the account's quota, not the
+tool boundary. Rescoring the same transcripts would be inventing a result; the
+honest reading is that this run measured a bad hour.
+
+## The one finding that survives it
+
+**The model called `discover` zero times in forty intents.**
+
+That is not a throttling artefact: a timeout still records the call it was
+attempting, and no row contains a `discover` call. With 132 tools registered and
+a prompt that neither forbids nor encourages the front door, the model went
+straight to `search`, `get_now_playing`, `whats_new` and the rest — the tools it
+could already see.
+
+This is §5.1's risk realised in the opposite direction from the one the plan
+anticipated. The worry was that `discover` would *add* turns. It added none,
+because nothing made it necessary. **A catalog cannot be measured while the
+surface it summarises is still registered**: M1 ships `discover` alongside all
+131 v3 tools, so the right answer is always "call the tool directly" and
+`discover` is strictly dominated.
+
+The measurement that would mean something is M2's: register the primitives
+*instead of* the legacy surface, so `discover` is the only way in. §3.6's claim
+is about a surface where the alternative does not exist.
+
+## What this does not tell you
+
+- Whether `discover` picks the right capability. Its own ranking was measured
+  separately: `tests/catalog.test.ts` requires all six ambiguity traps to rank
+  their expected answer first against the real registry.
+- Whether the front door costs or saves turns. That question is still open, and
+  it is open *by construction* until M2 ships the primitives-only surface.
+

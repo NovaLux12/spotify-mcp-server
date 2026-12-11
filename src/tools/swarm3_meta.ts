@@ -82,8 +82,16 @@ interface SdkRegisteredTool {
   enabled?: boolean;
 }
 
-/** Read the SDK's private-but-stable tool registry, tolerating SDK changes. */
-function toolRegistry(server: McpServer): RegisteredToolInfo[] {
+/**
+ * Read the SDK's private-but-stable tool registry, tolerating SDK changes.
+ *
+ * Exported because `discover` (src/tools/discover.ts) indexes the same registry
+ * and the trap recorded at the call sites is only documented once: the SDK
+ * stores tools in `_registeredTools` KEYED BY NAME, and the value carries no
+ * `name` field. Reading `tool.name` yields an empty registry and a tool that
+ * reports "0 tools" no matter what is registered.
+ */
+export function toolRegistry(server: McpServer): RegisteredToolInfo[] {
   const raw = (server as unknown as { _registeredTools?: Record<string, SdkRegisteredTool> })
     ._registeredTools;
   if (!raw || typeof raw !== 'object') return [];

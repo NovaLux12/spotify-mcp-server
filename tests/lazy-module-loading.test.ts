@@ -467,7 +467,7 @@ describe('#906 every manifest entry is a working thunk', () => {
 
   it('never hands a module a client it did not ask for', async () => {
     // Every registrar is called as `registrar(server, client)`. That is right
-    // for the 68 modules taking a `SpotifyClient`, and wrong for the one that
+    // for the 69 modules taking a `SpotifyClient`, and wrong for the one that
     // does not: `registerStatsfmTools(server, client: StatsfmClient = new
     // StatsfmClient())`. Passing Spotify's client there would send every
     // stats.fm request to api.spotify.com, and no schema comparison can see

@@ -12,6 +12,8 @@
 //   node scripts/agent-eval.mjs --chooser=model            # needs EVAL_* env
 //   node scripts/agent-eval.mjs --chooser=replay --fixture=tests/fixtures/eval/replay.json
 //   node scripts/agent-eval.mjs --only=trap-whats-new --verbose
+//   node scripts/agent-eval.mjs --discover-prep     # v4 M1: registers `discover`
+//                                                    # and treats it as preparation
 //
 // Model chooser environment
 //   EVAL_BASE_URL   e.g. https://api.example.com/v1   (OpenAI-compatible)
@@ -90,6 +92,7 @@ const outPath = resolve(flag('out', join(ROOT, 'memory', 'agent-eval.json')));
 const mdPath = flags.has('md') ? resolve(flag('md')) : outPath.replace(/\.json$/, '.md');
 const pauseMs = Number(flag('pause-ms', '250'));
 const allowErrors = flags.has('allow-errors');
+const discoverPrep = flags.has('discover-prep');
 const onlyIds = flags.has('only') ? String(flag('only')).split(',').map((s) => s.trim()) : null;
 const limit = flags.has('limit') ? Number(flag('limit')) : null;
 
@@ -363,7 +366,14 @@ async function main() {
 
   const chooser = buildChooser();
 
-  const client = await connect({ label: 'agent-eval', name: 'agent-eval', cwd: ROOT });
+  const client = await connect({
+    label: 'agent-eval',
+    name: 'agent-eval',
+    cwd: ROOT,
+    // `connect()` strips inherited SPOTIFY_MCP_* by design, so the flag has to
+    // be layered onto the sandbox explicitly rather than exported by the caller.
+    env: discoverPrep ? { SPOTIFY_MCP_V4_DISCOVER: '1' } : undefined,
+  });
   const listing = await client.rpc('tools/list', {});
   const tools = listing?.tools ?? [];
   const toolIndex = new Map(tools.map((t) => [t.name, t]));
@@ -383,6 +393,26 @@ async function main() {
   }
 
   let intents = allIntents;
+  if (discoverPrep) {
+    // M1 measurement: `discover` is a legitimate first step — the front door
+    // the plan says must not cost more turns than it saves. Treating it as
+    // preparation means a discover-then-call flow is scored on the call it
+    // chose, while the extra turn it spent is still counted. A run WITHOUT
+    // this flag is the same corpus with discover invisible, which is why the
+    // two runs are comparable.
+    if (!toolIndex.has('discover')) {
+      client.close();
+      console.error(
+        'agent-eval: --discover-prep needs the surface to register `discover`. ' +
+          'Start the server with SPOTIFY_MCP_V4_DISCOVER=1 (export it before running).',
+      );
+      return 1;
+    }
+    intents = intents.map((intent) => ({
+      ...intent,
+      may_call_first: [...new Set([...(intent.may_call_first ?? []), 'discover'])],
+    }));
+  }
   if (onlyIds) intents = intents.filter((i) => onlyIds.includes(i.id));
   if (limit !== null && Number.isFinite(limit)) intents = intents.slice(0, limit);
   if (intents.length === 0) {
