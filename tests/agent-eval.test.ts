@@ -35,7 +35,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { PHASES, TRAP_COUNT, acceptedNames, maxTurnsOf, validateCorpus } from '../scripts/lib/eval-corpus.mjs';
-import { endedWithAnswer, hasArg, meanOf, rateOf, scoreIntent, summarize, toolSteps } from '../scripts/lib/eval-score.mjs';
+import { endedWithAnswer, hasArg, looksThrottled, meanOf, rateOf, scoreIntent, summarize, toolSteps } from '../scripts/lib/eval-score.mjs';
 import type { TranscriptStep } from '../scripts/lib/eval-score.mjs';
 import {
   ChooserError,
@@ -257,6 +257,59 @@ describe('eval scoring', () => {
     assert.equal(row.accepted, false);
     assert.equal(row.correct, false);
     assert.match(row.detail, /only preparation/);
+  });
+
+  it('treats a throttled call as unmeasured rather than as a wrong answer', () => {
+    // Measured on 2026-12-11: a run scored 22 of 40 rows as misses while the
+    // account sat under a 20-hour Retry-After, and the report read as a design
+    // regression. A throttled call is evidence about the quota, not about the
+    // tool boundary, so it leaves every rate and gets its own column.
+    const row = scoreIntent({
+      intent: intent(),
+      transcript: [
+        { kind: 'tool', name: 'search', args: {}, isError: true, errorText: 'timeout: tools/call' },
+      ],
+    });
+    assert.equal(row.throttled, true);
+    assert.equal(row.accepted, true, 'the choice was still right and is still scored');
+    assert.equal(row.resultOk, null, 'the result could not be measured');
+    assert.equal(row.correct, null, 'and neither could correctness');
+    assert.match(row.detail, /throttled, so unmeasured/);
+  });
+
+  it('recognises both shapes of throttling and nothing that is a real error', () => {
+    assert.equal(looksThrottled('clean_all_playlists was rate-limited by Spotify; retry after 85447 seconds.'), true);
+    assert.equal(looksThrottled('timeout: tools/call'), true);
+    assert.equal(looksThrottled('HTTP 429 Too Many Requests'), true);
+    assert.equal(looksThrottled('search is not an available tool'), false);
+    assert.equal(looksThrottled('get_user_playlists does not accept parameter query'), false);
+    assert.equal(looksThrottled(''), false);
+    assert.equal(looksThrottled(undefined), false);
+    assert.equal(looksThrottled({}), false);
+  });
+
+  it('still scores a wrong choice made on a throttled intent, because the choice is measurable', () => {
+    const row = scoreIntent({
+      intent: intent(),
+      transcript: [{ kind: 'tool', name: 'backup_library', args: {}, isError: true, errorText: 'timeout: tools/call' }],
+    });
+    // Throttling excuses the missing data, not the wrong tool.
+    assert.equal(row.throttled, true);
+    assert.equal(row.accepted, false);
+    assert.equal(row.correct, false);
+  });
+
+  it('reports the throttled count separately from the rates', () => {
+    const rows = [
+      scoreIntent({ intent: intent(), transcript: [{ kind: 'tool', name: 'search', args: {}, isError: true, errorText: 'timeout: tools/call' }] }),
+      scoreIntent({ intent: intent({ id: 'y' }), transcript: [{ kind: 'tool', name: 'search', args: {} }] }),
+    ];
+    const summary = summarize(rows, { toolCount: 2, payloadBytes: 10, payloadChars: 10 });
+    assert.equal(summary.throttled, 1);
+    // The one measurable row was correct, and the throttled one is not in the
+    // denominator — so the rate is 100% over n=1, not 50% over n=2.
+    assert.equal(summary.correct.rate, 1);
+    assert.equal(summary.correct.n, 1);
   });
 
   it('scores an accepted call missing a required argument as incorrect', () => {

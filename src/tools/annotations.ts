@@ -669,6 +669,32 @@ const OVERRIDES: Record<string, ToolAnnotations> = {
   canonicalize_spotify_uri: { readOnlyHint: true, idempotentHint: true },
   spotify_uri_stats: { readOnlyHint: true, idempotentHint: true },
 
+  // #1702. Two reads the name-driven rule files as writes, because the rule
+  // reads the FIRST token and these names lead with something a mutation also
+  // leads with:
+  //
+  // - `following_analytics` starts with `follow`, and `follow` is in
+  //   MUTATING_PREFIXES because `unfollow_playlist` and friends are writes.
+  //   The handler walks GET /me/following and rolls the result up against the
+  //   LOCAL tag sidecar — it issues no write and commits nothing.
+  // - `toolset_report` leads with `toolset`, which is in neither prefix list, so
+  //   the fail-closed default applies. It reads the live registry and returns a
+  //   report; it does not even reach Spotify.
+  //
+  // The visible cost of getting this wrong was measured, not assumed: a
+  // read-only session registered a fraction of the normal surface and both of
+  // these were among the hidden, so a read-only user lost a read. (The exact
+  // figures move with every release and belong in the generated census block,
+  // never in a comment — the tool-count gate enforces that, and caught this
+  // paragraph when it first quoted them.)
+  //
+  // `export_listening_history` is NOT in this list. It leads with `export`,
+  // which is a mutation prefix, and that classification is correct: the handler
+  // writes a file to `output_dir`. A read that writes a file is not read-only,
+  // and a host that skips confirmation on it would be skipping it for a write.
+  following_analytics: { readOnlyHint: true, idempotentHint: true },
+  toolset_report: { readOnlyHint: true, idempotentHint: true },
+
   // #726/#1600: `statsfm_record_feedback` writes a bounded local sidecar. It
   // never reached Spotify, so no write scope covers it, and it must not be
   // advertised as a read.
@@ -1812,7 +1838,17 @@ export const REGISTRAR_MANIFEST: readonly RegistrarManifestEntry[] = [
   // cost is one clause in the `include` description; the payload it restores
   // is free, because `structuredContent` is not part of the schema a host
   // pays for. Re-measure with `npm run count:tools` before raising it again.
-  manifestEntry('following', 'following', lazyModule('./following.js', 'registerFollowingTools'), [3, 2502]),
+  manifestEntry('following', 'following', lazyModule('./following.js', 'registerFollowingTools'), [3, 2502], {
+    // #1702. The module's mutating half was removed with the Spotify February
+    // 2026 endpoint removals: `follow_artists` and `unfollow_artists` targeted
+    // PUT/DELETE /me/following?type=artist, which no longer exists and has no
+    // replacement (see the header comment in following.ts). Every tool left in
+    // this file is a GET — `get_followed_artists`, `check_following_artists`
+    // (`/me/library/contains`) and `following_analytics`. Leaving the flag off
+    // cost read-only users the whole module: measured on 2026-12-11, all three
+    // were absent from a read-only session's surface.
+    readOnlySafe: true,
+  }),
   manifestEntry('users', 'users', lazyModule('./users.js', 'registerUsersTools'), [2, 1696]),
   manifestEntry('audiobooks', 'audiobooks', lazyModule('./audiobooks.js', 'registerAudiobookTools'), [4, 3715]),
   manifestEntry('audiobookcopilot', 'audiobooks', lazyModule('./audiobookcopilot.js', 'registerAudiobookCopilotTools'), [3, 1985]),
