@@ -135,13 +135,13 @@ With `SPOTIFY_MCP_EXPERIMENTAL_ANALYTICS`, `SPOTIFY_MCP_V4_DISCOVER` set, that i
 
 | Opted-in surface (`tools/list`) | Value | Where it comes from |
 |---|---:|---|
-| `SPOTIFY_MCP_EXPERIMENTAL_ANALYTICS=1` + `SPOTIFY_MCP_V4_DISCOVER=1` | 616,585B | 574 tools — the same measurement, registered with every declared opt-in on |
-| Added by the opt-in | 11,175B | +12 tools over the default surface, measured rather than summed (see below) |
-| Headroom with the opt-in | 4,415B | 0.7% of the enforced limit — **effectively exhausted** |
+| `SPOTIFY_MCP_EXPERIMENTAL_ANALYTICS=1` + `SPOTIFY_MCP_V4_DISCOVER=1` | 616,603B | 574 tools — the same measurement, registered with every declared opt-in on |
+| Added by the opt-in | 11,193B | +12 tools over the default surface, measured rather than summed (see below) |
+| Headroom with the opt-in | 4,397B | 0.7% of the enforced limit — **effectively exhausted** |
 
-The default surface reports 3.53× as much room — 15,590B against the opt-in's 4,415B. Neither surface breaches the limit today; an opted-in install is simply the one with less room to grow.
+The default surface reports 3.55× as much room — 15,590B against the opt-in's 4,397B. Neither surface breaches the limit today; an opted-in install is simply the one with less room to grow.
 
-The byte figure is measured, not derived from the manifest. The per-module `gatedSurface` byte deltas sum to **9,771B** against a measured **11,175B**, a 1,404B shortfall: the per-module budget charges description + input schema + output schema, while the aggregate charges every tool's name, title, annotations, execution and `_meta` as well. A derived ceiling would under-report by more than a kilobyte. The tool count has no such gap — the manifest declares 12 and the measurement finds 12 — so it is cross-checked rather than measured twice.
+The byte figure is measured, not derived from the manifest. The per-module `gatedSurface` byte deltas sum to **9,771B** against a measured **11,193B**, a 1,422B shortfall: the per-module budget charges description + input schema + output schema, while the aggregate charges every tool's name, title, annotations, execution and `_meta` as well. A derived ceiling would under-report by more than a kilobyte. The tool count has no such gap — the manifest declares 12 and the measurement finds 12 — so it is cross-checked rather than measured twice.
 
 Regenerate with `npm run count:tools -- --write`. `--check` fails when any
 figure above stops matching the constants or the live measurement, so a

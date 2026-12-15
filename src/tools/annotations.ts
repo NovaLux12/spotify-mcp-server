@@ -695,6 +695,16 @@ const OVERRIDES: Record<string, ToolAnnotations> = {
   following_analytics: { readOnlyHint: true, idempotentHint: true },
   toolset_report: { readOnlyHint: true, idempotentHint: true },
 
+  // v4 M1. `discover` reads the live registry and issues no request, but its
+  // name is in neither prefix list and so the fail-closed default leaves
+  // `readOnlyHint` unset. Measured consequence: the eval harness's fail-closed
+  // classifier (and any host that gates on hints) read it as a write, then
+  // refused to call it for want of a `dry_run` its schema does not declare —
+  // one M1b intent was lost to that refusal. The hint is a statement about the
+  // tool's own behaviour, not a security boundary: the module's `readOnlySafe`
+  // row is what admits it to a read-only session.
+  discover: { readOnlyHint: true, idempotentHint: true },
+
   // #726/#1600: `statsfm_record_feedback` writes a bounded local sidecar. It
   // never reached Spotify, so no write scope covers it, and it must not be
   // advertised as a read.

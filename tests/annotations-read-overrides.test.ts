@@ -42,6 +42,15 @@ describe('annotations: reads the name rule misclassifies', () => {
     assert.equal(annotations.readOnlyHint, true, JSON.stringify(annotations));
   });
 
+  it('classifies discover as a read', () => {
+    // v4 M1. It reads the live registry and issues no request, but its name is
+    // in neither prefix list. Measured consequence of the missing hint: the
+    // eval harness's fail-closed classifier refused it as a write with no
+    // `dry_run`, losing one M1b intent to the refusal.
+    const annotations = classifyToolAnnotations('discover');
+    assert.equal(annotations.readOnlyHint, true, JSON.stringify(annotations));
+  });
+
   it('still classifies export_listening_history as a write', () => {
     // The anti-overreach half. `export` writes a file to `output_dir`, so a host
     // that skipped confirmation on it would be skipping it for a write. If a
