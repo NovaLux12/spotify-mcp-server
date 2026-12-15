@@ -123,11 +123,11 @@ until it merges, the honest scope of this gate is the field list above.
 | `TOOL_SURFACE_BUDGET.defaultMaxTools` | 620 tools | code constant, `src/tools/annotations.ts` |
 | `TOOL_SURFACE_BUDGET.defaultMaxBytes` | 620,000B | code constant, `src/tools/annotations.ts` |
 | `AGGREGATE_SURFACE_LIMITS.maxBytes` (enforced) | 621,000B | the ceiling plus 1,000B of post-registration annotation metadata |
-| Measured `tools/list` payload | 605,410B | `collectAggregateSurfaceMeasurement` over the finalized registry, after annotations |
-| Of which outside the per-module table | 65,669B | 10.8% of the payload — tool names, titles, annotations and boundary metadata |
-| Headroom | 15,590B | 2.5% of the enforced limit |
+| Measured `tools/list` payload | 606,058B | `collectAggregateSurfaceMeasurement` over the finalized registry, after annotations |
+| Of which outside the per-module table | 66,317B | 10.9% of the payload — tool names, titles, annotations and boundary metadata |
+| Headroom | 14,942B | 2.4% of the enforced limit |
 
-Headroom is **15,590B** of the 621,000B enforced limit — 2.5% — so the aggregate budget is **tight**.
+Headroom is **14,942B** of the 621,000B enforced limit — 2.4% — so the aggregate budget is **tight**.
 
 The limit above is enforced at startup against whichever surface the process
 registered, so the figure that matters is the one for the surface you run.
@@ -135,13 +135,13 @@ With `SPOTIFY_MCP_EXPERIMENTAL_ANALYTICS`, `SPOTIFY_MCP_V4_DISCOVER` set, that i
 
 | Opted-in surface (`tools/list`) | Value | Where it comes from |
 |---|---:|---|
-| `SPOTIFY_MCP_EXPERIMENTAL_ANALYTICS=1` + `SPOTIFY_MCP_V4_DISCOVER=1` | 616,603B | 574 tools — the same measurement, registered with every declared opt-in on |
-| Added by the opt-in | 11,193B | +12 tools over the default surface, measured rather than summed (see below) |
-| Headroom with the opt-in | 4,397B | 0.7% of the enforced limit — **effectively exhausted** |
+| `SPOTIFY_MCP_EXPERIMENTAL_ANALYTICS=1` + `SPOTIFY_MCP_V4_DISCOVER=1` | 617,323B | 574 tools — the same measurement, registered with every declared opt-in on |
+| Added by the opt-in | 11,265B | +12 tools over the default surface, measured rather than summed (see below) |
+| Headroom with the opt-in | 3,677B | 0.6% of the enforced limit — **effectively exhausted** |
 
-The default surface reports 3.55× as much room — 15,590B against the opt-in's 4,397B. Neither surface breaches the limit today; an opted-in install is simply the one with less room to grow.
+The default surface reports 4.06× as much room — 14,942B against the opt-in's 3,677B. Neither surface breaches the limit today; an opted-in install is simply the one with less room to grow.
 
-The byte figure is measured, not derived from the manifest. The per-module `gatedSurface` byte deltas sum to **9,771B** against a measured **11,193B**, a 1,422B shortfall: the per-module budget charges description + input schema + output schema, while the aggregate charges every tool's name, title, annotations, execution and `_meta` as well. A derived ceiling would under-report by more than a kilobyte. The tool count has no such gap — the manifest declares 12 and the measurement finds 12 — so it is cross-checked rather than measured twice.
+The byte figure is measured, not derived from the manifest. The per-module `gatedSurface` byte deltas sum to **9,771B** against a measured **11,265B**, a 1,494B shortfall: the per-module budget charges description + input schema + output schema, while the aggregate charges every tool's name, title, annotations, execution and `_meta` as well. A derived ceiling would under-report by more than a kilobyte. The tool count has no such gap — the manifest declares 12 and the measurement finds 12 — so it is cross-checked rather than measured twice.
 
 Regenerate with `npm run count:tools -- --write`. `--check` fails when any
 figure above stops matching the constants or the live measurement, so a

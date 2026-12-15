@@ -228,6 +228,17 @@ describe('capability derivation', () => {
     assert.equal(primitiveFor('set_volume', false), 'playback');
   });
 
+  it('files the noun-first shaped reads under report, not write', () => {
+    // v4 §1.3: the four shaped-read suffixes are always a read. Before the
+    // annotation fix these had readOnlyHint undefined, so the provisional
+    // mapping sent 30+ report-family tools to `write` and discover's
+    // primitive=report filter missed them.
+    assert.equal(primitiveFor('artist_velocity_report', true), 'report');
+    assert.equal(primitiveFor('saved_shows_publisher_census', true), 'report');
+    assert.equal(primitiveFor('snapshot_stats_report', true), 'report');
+    assert.equal(primitiveFor('volume_report', true), 'report');
+  });
+
   it('drops nameless and duplicate rows instead of cataloguing them', () => {
     const catalog = buildCatalog([
       { name: 'search', description: 'a' },

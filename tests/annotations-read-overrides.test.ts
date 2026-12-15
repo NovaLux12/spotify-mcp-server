@@ -73,4 +73,25 @@ describe('annotations: reads the name rule misclassifies', () => {
     assert.equal(annotations.readOnlyHint, undefined, JSON.stringify(annotations));
     assert.equal(annotations.destructiveHint, true, JSON.stringify(annotations));
   });
+
+  it('classifies the shaped-read suffix family as reads', () => {
+    // A noun-first report name matches no read verb, so 36 of the 56 shaped
+    // reads were advertised as writes. SHAPED_READ_SUFFIXES covers the ones
+    // no mutating prefix shadows; these cover the suffix rule itself and both
+    // kinds of row (prefix-read and audited OVERRIDES).
+    for (const name of [
+      'artist_velocity_report', 'album_focus_report', 'episode_runtime_report',
+      'taste_shift_report', 'saved_shows_publisher_census', 'snapshot_stats_report',
+      'volume_report', 'snapshot_integrity_report', 'shuffle_state_report',
+    ]) {
+      assert.equal(classifyToolAnnotations(name).readOnlyHint, true, `${name} must be read-only`);
+    }
+  });
+
+  it('does not let the shaped-read suffix override a mutating verb', () => {
+    // The suffix rule sits behind the mutating check: a synthetic name with a
+    // mutating prefix and a report suffix stays a write, not a read.
+    assert.notEqual(classifyToolAnnotations('delete_report').readOnlyHint, true);
+    assert.notEqual(classifyToolAnnotations('create_playlist_stats').readOnlyHint, true);
+  });
 });
