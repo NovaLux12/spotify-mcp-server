@@ -233,9 +233,9 @@ describe('capability derivation', () => {
     // annotation fix these had readOnlyHint undefined, so the provisional
     // mapping sent 30+ report-family tools to `write` and discover's
     // primitive=report filter missed them.
-    assert.equal(primitiveFor('artist_velocity_report', true), 'report');
+    assert.equal(primitiveFor('album_duration_report', true), 'report');
     assert.equal(primitiveFor('saved_shows_publisher_census', true), 'report');
-    assert.equal(primitiveFor('snapshot_stats_report', true), 'report');
+    assert.equal(primitiveFor('snapshot_integrity_report', true), 'report');
     assert.equal(primitiveFor('volume_report', true), 'report');
   });
 

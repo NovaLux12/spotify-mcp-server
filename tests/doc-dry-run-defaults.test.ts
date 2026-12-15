@@ -234,8 +234,8 @@ describe('SPEC.md dry_run convention matches the shipped registry (#1571)', () =
     const writes = noDefault.filter((r) => r.readOnly !== true);
     const reads = noDefault.filter((r) => r.readOnly === true);
     assert.equal(noDefault.length, 53, `measured ${noDefault.length} no-default tools in the three scopeKeys`);
-    assert.equal(writes.length, 49, `measured ${writes.length} no-default WRITE tools in the three scopeKeys`);
-    assert.equal(reads.length, 4, `measured ${reads.length} no-default read-only tools in the three scopeKeys`);
+    assert.equal(writes.length, 48, `measured ${writes.length} no-default WRITE tools in the three scopeKeys`);
+    assert.equal(reads.length, 5, `measured ${reads.length} no-default read-only tools in the three scopeKeys`);
 
     // The three asserts above compare the registry to a constant in THIS file.
     // That is a change-detector, not a doc gate: it fires when the code moves,

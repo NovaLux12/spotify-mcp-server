@@ -80,8 +80,8 @@ describe('annotations: reads the name rule misclassifies', () => {
     // no mutating prefix shadows; these cover the suffix rule itself and both
     // kinds of row (prefix-read and audited OVERRIDES).
     for (const name of [
-      'artist_velocity_report', 'album_focus_report', 'episode_runtime_report',
-      'taste_shift_report', 'saved_shows_publisher_census', 'snapshot_stats_report',
+      'album_duration_report', 'album_focus_report', 'library_coverage_report',
+      'taste_shift_report', 'saved_shows_publisher_census', 'device_type_census',
       'volume_report', 'snapshot_integrity_report', 'shuffle_state_report',
     ]) {
       assert.equal(classifyToolAnnotations(name).readOnlyHint, true, `${name} must be read-only`);
