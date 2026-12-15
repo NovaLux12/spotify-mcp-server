@@ -639,6 +639,22 @@ export const MUTATING_PREFIXES =
   /^(apply|start|save|add|create|update|set|replace|import|move|copy|remove|delete|unfollow|unsave|follow|pin|fill|merge|split|sort|shuffle|reorder|transfer|restore|cancel|clean|clear|trim|cull|archive|mark|queue|play|pause|skip|seek|generate|grow|balance|reschedule|migrate|handoff|dj|undo|export|backup|write|upload|rename|retag|sync|dedupe|take|snapshot|volume|sleep|transfer_playback|recently|retry|revert|reset|purge|wipe|drop|erase|revoke|disconnect|logout)/;
 
 /**
+ * Shaped reads: the four suffixes v4 measured as "always a shaped read, never
+ * a mutation" (`docs-internal/v4-plan.md` §1.3). They add a read-only rule to
+ * the classifier because the noun-first names (`artist_velocity_report`,
+ * `snapshot_stats_report`, `saved_track_age_report`, …) start with no read
+ * verb, so the prefix allowlist failed closed on 36 of the 56 family members:
+ * hosts saw pure reads advertised as writes, and the catalog filed them under
+ * `write` instead of `report`, out of `discover({primitive: "report"})`.
+ *
+ * Still fail-closed: a mutating prefix outranks the suffix (nine members need
+ * audited OVERRIDES rows because they also start with play/save/shuffle/
+ * snapshot/volume), and only these exact four suffixes are matched — no bare
+ * `report`, `stats` or `brief` word anywhere in a name.
+ */
+export const SHAPED_READ_SUFFIXES = /_(?:report|brief|census|stats)$/;
+
+/**
  * Irreversible operations: they delete or overwrite user data.
  *
  * Exported so a test can assert the premise behind an OVERRIDES row — that the
@@ -891,6 +907,23 @@ const OVERRIDES: Record<string, ToolAnnotations> = {
   // report recomputed from the same library is the same report.
   library_genre_report: { readOnlyHint: true, idempotentHint: true },
   filter_by_genre: { readOnlyHint: true, idempotentHint: true },
+
+  // v4 M1 catalog sweep. These nine shaped-read family members (§1.3 above)
+  // also begin with a mutating prefix — play (playlist_), save (saved_),
+  // shuffle, snapshot, volume — which outranks SHAPED_READ_SUFFIXES, so each
+  // needs an audited row like the ones above. Every handler is a read: no
+  // client post/put/delete and no local write. Without the row the catalog
+  // filed them under `write` instead of `report` and hosts would not
+  // auto-approve them.
+  playlist_collaboration_report: { readOnlyHint: true, idempotentHint: true },
+  saved_shows_publisher_census: { readOnlyHint: true, idempotentHint: true },
+  saved_track_age_report: { readOnlyHint: true, idempotentHint: true },
+  shuffle_state_report: { readOnlyHint: true, idempotentHint: true },
+  snapshot_added_at_report: { readOnlyHint: true, idempotentHint: true },
+  snapshot_stats_report: { readOnlyHint: true, idempotentHint: true },
+  snapshot_integrity_report: { readOnlyHint: true, idempotentHint: true },
+  snapshot_registry_report: { readOnlyHint: true, idempotentHint: true },
+  volume_report: { readOnlyHint: true, idempotentHint: true },
 };
 
 /**
@@ -1150,6 +1183,12 @@ export function classifyToolAnnotations(toolName: string): ToolAnnotations {
   const mutating = MUTATING_PREFIXES.test(toolName);
   const readOnly = !mutating && READ_ONLY_PREFIXES.test(toolName);
   if (readOnly) return { readOnlyHint: true, idempotentHint: true };
+
+  // v4 §1.3: a shaped read is a read whatever its first word is. The suffix is
+  // an exact end-anchored family, not a word searched anywhere in the name.
+  if (!mutating && SHAPED_READ_SUFFIXES.test(toolName)) {
+    return { readOnlyHint: true, idempotentHint: true };
+  }
 
   const destructive = DESTRUCTIVE_PREFIXES.test(toolName);
   return destructive ? { destructiveHint: true } : { destructiveHint: false };

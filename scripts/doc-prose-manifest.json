@@ -2137,11 +2137,11 @@
         "label": "The tool names are deliberately not enumerated here. Eve…"
       },
       {
-        "hash": "316731223f79cc15",
+        "hash": "ee371d33f73e0827",
         "label": "1. The schema declares no default and the handler defaul…"
       },
       {
-        "hash": "2c668176003913f0",
+        "hash": "99e3f18ecc6083f9",
         "label": "1566 and #1567 have now closed the /me/library inconsist…"
       },
       {
@@ -7788,9 +7788,9 @@
     }
   ],
   "provenance": {
-    "head": "201d5be379b5f9893dd47bfd142d911fbde0b0ea",
-    "base": "bfd92937e1eb7db73a1cdbff1717bf1a9dfb6764",
-    "upstream": "bfd92937e1eb7db73a1cdbff1717bf1a9dfb6764",
+    "head": "a85254741a318372379536877f21d01b4102246f",
+    "base": "053db9ca18b544141a08fbf9c902db2ec8c2d447",
+    "upstream": "053db9ca18b544141a08fbf9c902db2ec8c2d447",
     "behind": false
   },
   "reanchored": [
@@ -8188,6 +8188,24 @@
       "to": "6ff321e0dbe1a3ea",
       "toLabel": "dryrun default in the playback family (v2, #836) — BREAK…",
       "reason": "#1571 rewrote the paragraph's library/playlist/podcast claim: #827's DryRunDefault was rolled onto those families partially and by module, so each family now holds both conventions at once. A missing schema default implies neither a commit nor a preview.",
+      "date": "2026-12-15"
+    },
+    {
+      "file": "SPEC.md",
+      "hash": "2c668176003913f0",
+      "label": "1566 and #1567 have now closed the /me/library inconsist…",
+      "to": "99e3f18ecc6083f9",
+      "toLabel": "1566 and #1567 have now closed the /me/library inconsist…",
+      "reason": "the sweep sentence now says 48 write-capable tools across the three scopeKeys, matching the reclassified library_coverage_report",
+      "date": "2026-12-15"
+    },
+    {
+      "file": "SPEC.md",
+      "hash": "316731223f79cc15",
+      "label": "1. The schema declares no default and the handler defaul…",
+      "to": "ee371d33f73e0827",
+      "toLabel": "1. The schema declares no default and the handler defaul…",
+      "reason": "shaped-read readOnlyHint makes library_coverage_report read-only: the class-2 count is 48 write-capable (playlistfollow 2, playlists 35, library 11) and the class-3 sentence has 5 reads",
       "date": "2026-12-15"
     },
     {

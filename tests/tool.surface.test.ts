@@ -329,6 +329,18 @@ describe('tool surface: annotations', () => {
     assert.deepEqual(unclassified.slice(0, 10), [], `${unclassified.length} tools with no classification`);
   });
 
+  it('annotates the shaped-read suffix family as read-only', async () => {
+    // v4 §1.3: names ending _report/_brief/_census/_stats are shaped reads.
+    // Before the classifier rule the noun-first members were advertised as
+    // writes — hosts would not auto-approve them and the catalog filed them
+    // under `write`. Presence floor keeps an empty surface from passing.
+    const tools = await listTools({});
+    const family = tools.filter((t) => /_(report|brief|census|stats)$/.test(t.name));
+    assert.ok(family.length >= 50, `expected the full shaped-read family, got ${family.length}`);
+    const wrong = family.filter((t) => t.annotations?.readOnlyHint !== true).map((t) => t.name);
+    assert.deepEqual(wrong, [], `shaped-read tools advertised as writes: [${wrong.join(', ')}]`);
+  });
+
   it('nothing that can mutate is advertised as read-only', async () => {
     const tools = await listTools({});
     // Any _plan/_preview name outside the audited never-mutating set must be a
