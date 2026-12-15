@@ -1,6 +1,10 @@
 # v4 implementation plan — agent ergonomics
 
-**Status:** plan only. No implementation code. Branch contains this document alone.
+**Status:** M0 (harness + baseline), M1 (catalog + opt-in `discover`) and the M1b
+measurement have shipped (#1699, #1702, #1707); M2 onward is plan only. See
+`docs-internal/eval/BASELINE.md`, `docs-internal/eval/OVERNIGHT.md` and
+`docs-internal/v4-m2-notes.md` for what was measured. The plan landed on its own
+branch; main now carries the M1 code behind `SPOTIFY_MCP_V4_DISCOVER`, off by default.
 **Target:** v3.1.1 → v4.
 **Decisions pre-agreed** (do not re-litigate):
 
