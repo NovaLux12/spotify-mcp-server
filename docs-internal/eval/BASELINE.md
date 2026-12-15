@@ -164,3 +164,51 @@ is about a surface where the alternative does not exist.
 - Whether the front door costs or saves turns. That question is still open, and
   it is open *by construction* until M2 ships the primitives-only surface.
 
+
+---
+
+# M1b — `discover` on a recovered quota (2026-12-15)
+
+The repeat of the M1 run that the 12-10 attempt could not give: same corpus,
+same model (`deepseek-v4.1-flash`), same surface (`SPOTIFY_MCP_V4_DISCOVER=1`,
+`--discover-prep`), account no longer under the 20-hour `Retry-After`.
+**40 of 40 scored, 0 errored, 0 throttled, 2 writes refused.**
+
+| metric | M0 baseline | M1b |
+|---|---:|---:|
+| surface | 131 tools / 151,341 B | 132 tools / 152,564 B |
+| correct (choice + args + data) | 67.5% (n=40) | 67.5% (n=40) |
+| correct tool family | 75.0% (n=36) | 73.0% (n=37) |
+| required args present | 100.0% (n=27) | 100.0% (n=27) |
+| call returned data | 88.9% (n=27) | 92.6% (n=27) |
+| mean turns / task | 1.73 (n=40) | 1.73 (n=40) |
+| ambiguity traps correct | 66.7% (n=6) | 66.7% (n=6) |
+| cost | 32,373 chars/turn × 69 turns | 32,520 chars/turn × 69 turns |
+
+## What the run says
+
+**`discover` was called once in forty intents**, and that one call was refused
+before it reached the server — `refused: discover is a write and its schema
+declares no dry_run` (the harness is fail-closed, and the M1 front door had no
+`readOnlyHint`; fixed in #1706). The intent (`report-listening-stats`) is scored
+a miss. With the front door called zero times effectively, the rates and turns
+land on the M0 baseline.
+
+That is the same conclusion the 12-10 attempt reached, now on a clean run:
+**a catalog cannot be measured while the surface it summarises is still
+registered.** With all 131 v3 tools visible, calling the tool directly is
+always the better answer and `discover` is strictly dominated. The meaningful
+comparison is M2's — primitives registered *instead of* the legacy surface.
+
+## Two defects this run surfaced, both fixed rather than filed
+
+1. **The harness died on `sleep is not defined`** for 34 of 40 intents — the
+   M1 PR replaced the `sleep` declaration with the throttle-abort constant
+   while the run loop kept `await sleep(pauseMs)`. A first attempt at this run
+   scored 6 of 40 before that was found; #1705 restores the helper and adds a
+   source guard that fails when `await sleep(` has no definition.
+2. **`discover` carried no `readOnlyHint`.** It reads the live registry and
+   issues no request, but its name is in neither prefix list, so the
+   fail-closed default left the hint unset — and the harness's fail-closed
+   classifier therefore read it as a write and refused to call it. #1706 adds
+   the override and a classifier test.
