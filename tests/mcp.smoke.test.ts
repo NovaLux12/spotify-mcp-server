@@ -457,7 +457,18 @@ describe('npm package artifact', () => {
       ['pack', '--json', '--pack-destination', tempDir],
       { label: 'npm pack', timeoutMs: PACK_TIMEOUT_MS, cwd: REPO_ROOT },
     );
-    const [{ filename }] = JSON.parse(packOutput) as Array<{ filename: string }>;
+    // `npm pack --json` printed an ARRAY up to npm 11 and an OBJECT keyed by
+    // package name from npm 12, so destructuring it directly throws
+    // `TypeError: object is not iterable` on any host with the newer CLI — a
+    // fact about npm's output, not about the tarball. Both shapes are accepted
+    // and the entry count is not asserted, so the test keeps measuring the
+    // artifact rather than the CLI's JSON schema.
+    const packed = JSON.parse(packOutput) as
+      | Array<{ filename: string }>
+      | Record<string, { filename: string }>;
+    const packEntries = Array.isArray(packed) ? packed : Object.values(packed);
+    assert.ok(packEntries.length > 0, 'npm pack produced no artifact entry');
+    const filename = packEntries[0].filename;
     const packageDir = join(tempDir, 'package');
     execFileBounded(
       'tar',

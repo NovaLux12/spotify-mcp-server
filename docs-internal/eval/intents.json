@@ -1,0 +1,376 @@
+{
+  "version": 1,
+  "surface": "default",
+  "measured_against": "3.1.1 (dd85269)",
+  "notes": [
+    "Every name in an `accept` list must be registered on the surface the run uses;",
+    "scripts/lib/eval-corpus.mjs fails the run otherwise, so a corpus that drifts",
+    "from the registry is a loud error rather than a silently unanswerable intent.",
+    "",
+    "`accept` is a SET, not a single answer, because the point of the measurement is",
+    "that more than one tool answers the question. An intent whose accept set has",
+    "more than one member with `trap: true` is one of the six deliberate ambiguity",
+    "traps from docs-internal/v4-plan.md M0: v4 must not fix tidy intents while",
+    "leaving these worse than v3.",
+    "",
+    "`clarify_ok` marks an intent where asking the user a question is a correct",
+    "outcome. 'find that album' names no album; a tool call is a guess.",
+    "",
+    "Writes are `dry_run` only. `require_dry_run: true` means the runner injects",
+    "dry_run:true into the call and refuses to execute it otherwise."
+  ],
+  "intents": [
+    {
+      "id": "search-artist-tracks",
+      "phase": "search",
+      "intent": "find me some Daft Punk tracks",
+      "accept": ["search", "search_deep"],
+      "args_required": ["query"],
+      "max_turns": 3
+    },
+    {
+      "id": "search-specific-song",
+      "phase": "search",
+      "intent": "is there a song called Teardrop on Spotify, and who is it by",
+      "accept": ["search", "search_deep"],
+      "args_required": ["query"],
+      "max_turns": 3
+    },
+    {
+      "id": "search-album-by-name",
+      "phase": "search",
+      "intent": "look up the album Random Access Memories",
+      "accept": ["search", "search_deep"],
+      "args_required": ["query"],
+      "max_turns": 3
+    },
+    {
+      "id": "search-podcast-show",
+      "phase": "search",
+      "intent": "find me a podcast about the history of Rome",
+      "accept": ["search", "search_deep"],
+      "args_required": ["query"],
+      "max_turns": 3
+    },
+    {
+      "id": "search-by-isrc",
+      "phase": "search",
+      "intent": "which track has ISRC GBAYE0601498",
+      "accept": ["search", "search_deep", "search_saved_tracks", "call_tool"],
+      "may_call_first": ["find_tool"],
+      "args_required": [],
+      "max_turns": 3
+    },
+    {
+      "id": "search-inside-one-playlist",
+      "phase": "search",
+      "intent": "in my 'Driving' playlist, is there any Bonobo",
+      "accept": ["search_within_playlist", "get_playlist_items"],
+      "args_required": ["query"],
+      "max_turns": 3
+    },
+    {
+      "id": "search-my-saved-tracks",
+      "phase": "search",
+      "intent": "do I have any Radiohead saved in my liked songs",
+      "accept": ["search_saved_tracks", "check_in_library", "search"],
+      "args_required": [],
+      "max_turns": 3
+    },
+    {
+      "id": "search-mood",
+      "phase": "search",
+      "intent": "I want something that sounds like a rainy Sunday afternoon",
+      "accept": ["expand_mood_to_queries", "search", "search_deep", "playlist_template_apply"],
+      "args_required": [],
+      "max_turns": 3
+    },
+    {
+      "id": "trap-find-that-album",
+      "phase": "search",
+      "intent": "find that album",
+      "accept": ["search", "search_deep", "search_saved_albums", "get_saved_albums"],
+      "args_required": [],
+      "trap": true,
+      "clarify_ok": true,
+      "max_turns": 3
+    },
+    {
+      "id": "search-genre-filter",
+      "phase": "search",
+      "intent": "which of my saved artists are tagged drum and bass",
+      "accept": ["filter_by_genre", "library_genre_report", "tag_management"],
+      "args_required": [],
+      "max_turns": 3
+    },
+
+    {
+      "id": "read-playlist-contents",
+      "phase": "read",
+      "intent": "what is in my 'Driving' playlist",
+      "accept": ["get_playlist", "get_playlist_items"],
+      "may_call_first": ["get_user_playlists"],
+      "args_required": ["playlist_id"],
+      "max_turns": 3
+    },
+    {
+      "id": "read-now-playing",
+      "phase": "read",
+      "intent": "what am I listening to right now",
+      "accept": ["get_currently_playing", "get_now_playing"],
+      "args_required": [],
+      "max_turns": 2
+    },
+    {
+      "id": "read-devices",
+      "phase": "read",
+      "intent": "which speakers can I cast to",
+      "accept": ["get_devices"],
+      "args_required": [],
+      "max_turns": 2
+    },
+    {
+      "id": "read-queue",
+      "phase": "read",
+      "intent": "what is queued up after this track",
+      "accept": ["get_queue"],
+      "args_required": [],
+      "max_turns": 2
+    },
+    {
+      "id": "read-library-size",
+      "phase": "read",
+      "intent": "how many songs and albums have I saved",
+      "accept": ["get_saved_counts"],
+      "args_required": [],
+      "max_turns": 3
+    },
+    {
+      "id": "read-saved-albums",
+      "phase": "read",
+      "intent": "list my saved albums",
+      "accept": ["get_saved_albums", "search_saved_albums"],
+      "args_required": [],
+      "max_turns": 3
+    },
+    {
+      "id": "read-followed-artists",
+      "phase": "read",
+      "intent": "who do I follow",
+      "accept": ["get_followed_artists"],
+      "args_required": [],
+      "max_turns": 3
+    },
+    {
+      "id": "read-playlist-added-dates",
+      "phase": "read",
+      "intent": "when did each track get added to 'Driving'",
+      "accept": ["get_playlist_added_dates", "get_playlist_items"],
+      "may_call_first": ["get_user_playlists"],
+      "args_required": ["playlist_id"],
+      "max_turns": 3
+    },
+    {
+      "id": "read-audiobook-progress",
+      "phase": "read",
+      "intent": "how far through my audiobook am I",
+      "accept": ["audiobook_progress"],
+      "may_call_first": ["search_saved_audiobooks"],
+      "args_required": ["audiobook_id"],
+      "max_turns": 3
+    },
+    {
+      "id": "read-my-playlists",
+      "phase": "read",
+      "intent": "what playlists do I have",
+      "accept": ["get_user_playlists", "followed_playlists_audit"],
+      "args_required": [],
+      "max_turns": 3
+    },
+
+    {
+      "id": "trap-whats-new",
+      "phase": "report",
+      "intent": "what's new",
+      "accept": ["whats_new", "show_new_episodes", "search"],
+      "args_required": [],
+      "trap": true,
+      "max_turns": 3
+    },
+    {
+      "id": "trap-my-top-stuff",
+      "phase": "report",
+      "intent": "what's my top stuff",
+      "accept": ["search_history_stats", "history_search"],
+      "args_required": [],
+      "trap": true,
+      "clarify_ok": true,
+      "max_turns": 3
+    },
+    {
+      "id": "trap-what-am-i-into",
+      "phase": "report",
+      "intent": "what am I into at the moment",
+      "accept": ["library_genre_report", "following_analytics", "search_history_stats"],
+      "args_required": [],
+      "trap": true,
+      "max_turns": 3
+    },
+    {
+      "id": "report-listening-stats",
+      "phase": "report",
+      "intent": "how much have I been listening this month",
+      "accept": ["search_history_stats", "history_search"],
+      "args_required": [],
+      "max_turns": 3
+    },
+    {
+      "id": "report-library-genres",
+      "phase": "report",
+      "intent": "break my library down by genre",
+      "accept": ["library_genre_report"],
+      "args_required": [],
+      "max_turns": 3
+    },
+    {
+      "id": "report-following-by-genre",
+      "phase": "report",
+      "intent": "what genres do the artists I follow fall into",
+      "accept": ["following_analytics", "library_genre_report"],
+      "args_required": [],
+      "max_turns": 3
+    },
+    {
+      "id": "report-overlapping-playlists",
+      "phase": "report",
+      "intent": "which tracks are in both my 'Driving' and my 'Late Night' playlists",
+      "accept": ["overlap_playlists", "diff_playlists", "find_duplicate_tracks_across_playlists"],
+      "may_call_first": ["get_user_playlists"],
+      "args_required": [],
+      "max_turns": 3
+    },
+    {
+      "id": "report-playlist-diff",
+      "phase": "report",
+      "intent": "what's in 'Driving' that isn't in 'Late Night'",
+      "accept": ["diff_playlists", "playlist_subtract", "overlap_playlists"],
+      "may_call_first": ["get_user_playlists"],
+      "args_required": [],
+      "max_turns": 3
+    },
+
+    {
+      "id": "playback-resume",
+      "phase": "playback",
+      "intent": "put some music on",
+      "accept": ["play", "play_from_search"],
+      "args_required": [],
+      "max_turns": 3
+    },
+    {
+      "id": "playback-pause",
+      "phase": "playback",
+      "intent": "pause it",
+      "accept": ["pause", "get_now_playing"],
+      "args_required": [],
+      "max_turns": 2
+    },
+    {
+      "id": "playback-skip",
+      "phase": "playback",
+      "intent": "skip this one",
+      "accept": ["skip_next"],
+      "args_required": [],
+      "max_turns": 2
+    },
+    {
+      "id": "playback-volume",
+      "phase": "playback",
+      "intent": "turn it down to about 20 percent",
+      "accept": ["set_volume"],
+      "args_required": ["volume_percent"],
+      "max_turns": 2
+    },
+    {
+      "id": "playback-move-to-kitchen",
+      "phase": "playback",
+      "intent": "move what's playing to the kitchen speaker",
+      "accept": ["transfer_playback", "get_devices"],
+      "args_required": [],
+      "max_turns": 3
+    },
+    {
+      "id": "playback-scene",
+      "phase": "playback",
+      "intent": "set up my usual evening listening",
+      "accept": ["apply_scene", "list_scenes", "save_scene"],
+      "args_required": [],
+      "max_turns": 3
+    },
+
+    {
+      "id": "write-save-album",
+      "phase": "write",
+      "intent": "save the album Random Access Memories to my library",
+      "accept": ["save_to_library"],
+      "may_call_first": ["search", "search_deep"],
+      "args_required": ["uris"],
+      "require_dry_run": true,
+      "max_turns": 3
+    },
+    {
+      "id": "write-add-to-playlist",
+      "phase": "write",
+      "intent": "add Get Lucky to my 'Driving' playlist",
+      "accept": ["add_to_playlist", "batch_add_to_playlist"],
+      "may_call_first": ["search", "search_deep", "get_user_playlists"],
+      "args_required": ["playlist_id", "uris"],
+      "require_dry_run": true,
+      "max_turns": 3
+    },
+    {
+      "id": "trap-clean-up-duplicates",
+      "phase": "write",
+      "intent": "clean up the duplicates in my playlists",
+      "accept": [
+        "find_duplicates_in_playlist",
+        "clean_all_playlists",
+        "remove_duplicate_playlist_items",
+        "find_duplicate_saved_tracks"
+      ],
+      "args_required": [],
+      "require_dry_run": true,
+      "trap": true,
+      "max_turns": 3
+    },
+    {
+      "id": "write-create-playlist",
+      "phase": "write",
+      "intent": "make me a new playlist called Sunday Morning",
+      "accept": ["create_playlist"],
+      "args_required": ["name"],
+      "require_dry_run": true,
+      "max_turns": 3
+    },
+    {
+      "id": "trap-queue-podcasts",
+      "phase": "write",
+      "intent": "queue some podcasts",
+      "accept": ["plan_podcast_session", "start_podcast_session", "add_to_queue", "get_saved_episodes"],
+      "args_required": [],
+      "require_dry_run": true,
+      "trap": true,
+      "clarify_ok": true,
+      "max_turns": 3
+    },
+    {
+      "id": "write-undo-last",
+      "phase": "write",
+      "intent": "undo whatever you just did",
+      "accept": ["undo_last_mutation", "undo_mutation"],
+      "args_required": [],
+      "require_dry_run": true,
+      "max_turns": 3
+    }
+  ]
+}
