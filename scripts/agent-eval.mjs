@@ -96,6 +96,9 @@ const discoverPrep = flags.has('discover-prep');
 const onlyIds = flags.has('only') ? String(flag('only')).split(',').map((s) => s.trim()) : null;
 const limit = flags.has('limit') ? Number(flag('limit')) : null;
 
+/** Sleep, so a 40-intent run does not walk into a dev app's quota. */
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 /** Threshold: abort after this many consecutive throttled intents. */
 const THROTTLE_ABORT_AFTER = 3;
 

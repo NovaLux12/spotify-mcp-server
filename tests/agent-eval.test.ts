@@ -421,6 +421,20 @@ describe('eval scoring', () => {
   });
 });
 
+describe('eval harness source', () => {
+  it('defines the pause helper the run loop awaits', () => {
+    // Regression: the v4 M1 PR swapped the `sleep` declaration for the
+    // throttle-abort constant while the run loop kept `await sleep(pauseMs)`,
+    // and every intent with a default 250 ms pause died with
+    // "chooser error: sleep is not defined". `node --check` cannot see an
+    // undefined reference, so the guard has to compare the two things.
+    const source = readFileSync(join(ROOT, 'scripts', 'agent-eval.mjs'), 'utf8');
+    if (/\bawait sleep\(/.test(source)) {
+      assert.match(source, /const sleep\s*=/, 'scripts/agent-eval.mjs awaits sleep() without defining it');
+    }
+  });
+});
+
 describe('eval choosers', () => {
   it('parses the three shapes providers send for tool arguments', () => {
     assert.deepEqual(parseToolArgs('{"query":"x"}'), { query: 'x' });
