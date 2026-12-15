@@ -392,9 +392,10 @@ describe('MCP stdio smoke (real src/index.ts)', () => {
     // StdioClient.request() rejects on a JSON-RPC error, so the error arm was
     // unreachable. It asserted nothing. What the test can actually pin is the
     // outcome: a call that cannot succeed must come back as a failure, mapped
-    // to the failing tool, carrying a classification from the server's own
-    // vocabulary and a numeric status. It does NOT pin WHICH class is correct
-    // — the runtime gets that wrong today; see the known-defect note below.
+    // to the failing tool, carrying the right classification and a numeric
+    // status. The real cause is authentication — the stub access token is
+    // refused and the refresh that follows fails — so the class must be
+    // `auth`, not a validation error about arguments the call never sent.
     //
     // One neighbouring guarantee is deliberately NOT re-asserted here because
     // the harness already fails the run before any assertion could: a dead
@@ -422,27 +423,21 @@ describe('MCP stdio smoke (real src/index.ts)', () => {
     assert.equal(failure.tool, 'get_me', 'the mapped error must name the failing tool');
     // Constrained to the server's own classification vocabulary, not merely to
     // "a non-empty string": a typo'd or unmapped class would otherwise sail
-    // straight through. Deliberately NOT pinned to the *correct* class — see
-    // the known-defect note below for why, and for what to tighten it to.
+    // straight through. Then pinned to the class this call must produce.
     assert.ok(
       typeof failure.kind === 'string' && KNOWN_ERROR_KINDS.includes(failure.kind),
       `mapped error kind must be one of [${KNOWN_ERROR_KINDS.join(', ')}], got ${JSON.stringify(failure.kind)}`,
     );
+    // The real cause of this failure is authentication: GET /v1/me answers
+    // 401, the client tries to refresh, and the refresh fails (the stub client
+    // id is refused). Once a refresh failure could replace the originating 401
+    // with the token endpoint's own 400, so this landed on `validation` — an
+    // operator with a dead token was told to fix arguments the call never
+    // sent. `classifyTokenResponse` now gives every refresh failure its own
+    // status/reason, so the class is `auth`; the classifier mutation
+    // (400/422 -> 'internal', or 401 -> 'not_found') turns this assertion red.
+    assert.equal(failure.kind, 'auth', `dead-token failure must classify as auth, got ${JSON.stringify(failure.kind)}`);
     assert.equal(typeof failure.status, 'number', 'the mapped error must carry a numeric status');
-
-    // KNOWN DEFECT, deliberately not asserted (the runtime is wrong, the fix is
-    // not ours): the real cause of this failure is authentication. GET /v1/me
-    // answers 401, the client then tries to refresh, the stub refresh token
-    // makes POST accounts.spotify.com/api/token answer 400, and that 400
-    // replaces the original 401 — so the status->kind mapping lands on
-    // `validation`. An operator with a dead token is told "received invalid
-    // arguments; pass values that match the tool schema" for a call that passed
-    // no arguments at all. That belongs in src/client.ts (a refresh failure
-    // must not overwrite the originating 401) and in the mapping in
-    // src/tools/annotations.ts, both outside this test's ownership. Once it is
-    // fixed, tighten the assertion above to `assert.equal(failure.kind, 'auth')`
-    // — the red-proof for that is the classifier mutation which today leaves
-    // this file green (400/422 -> 'internal', or 401 -> 'not_found').
   });
 });
 
