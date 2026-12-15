@@ -128,6 +128,7 @@ export const UNGATED_REGISTRATION_KEYS: readonly string[] = [
   'swarm3meta',
   'moodexpand',
   'receipts',
+  'discover',
 ];
 
 /**

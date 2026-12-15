@@ -12,6 +12,8 @@
 //   node scripts/agent-eval.mjs --chooser=model            # needs EVAL_* env
 //   node scripts/agent-eval.mjs --chooser=replay --fixture=tests/fixtures/eval/replay.json
 //   node scripts/agent-eval.mjs --only=trap-whats-new --verbose
+//   node scripts/agent-eval.mjs --discover-prep     # v4 M1: registers `discover`
+//                                                    # and treats it as preparation
 //
 // Model chooser environment
 //   EVAL_BASE_URL   e.g. https://api.example.com/v1   (OpenAI-compatible)
@@ -58,7 +60,7 @@ import { fileURLToPath } from 'node:url';
 
 import { connect } from './lib/mcp-client.mjs';
 import { validateCorpus, acceptedNames, maxTurnsOf, PHASES } from './lib/eval-corpus.mjs';
-import { scoreIntent, summarize } from './lib/eval-score.mjs';
+import { scoreIntent, summarize, looksThrottled } from './lib/eval-score.mjs';
 import { modelChooser, replayChooser, systemPrompt } from './lib/eval-chooser.mjs';
 import { classifyTool, declaresDryRun } from './live-gauntlet-core.mjs';
 
@@ -90,11 +92,56 @@ const outPath = resolve(flag('out', join(ROOT, 'memory', 'agent-eval.json')));
 const mdPath = flags.has('md') ? resolve(flag('md')) : outPath.replace(/\.json$/, '.md');
 const pauseMs = Number(flag('pause-ms', '250'));
 const allowErrors = flags.has('allow-errors');
+const discoverPrep = flags.has('discover-prep');
 const onlyIds = flags.has('only') ? String(flag('only')).split(',').map((s) => s.trim()) : null;
 const limit = flags.has('limit') ? Number(flag('limit')) : null;
 
-/** Sleep, so a 40-intent run does not walk into a dev app's quota. */
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Threshold: abort after this many consecutive throttled intents. */
+const THROTTLE_ABORT_AFTER = 3;
+
+/**
+ * Probe the account before measuring.
+ *
+ * A run takes ~70 live calls. If the account is already sitting under a
+ * `Retry-After` of hours, every one of those calls hangs to the 120-second
+ * bound and the run produces forty unmeasured rows and ten minutes of noise.
+ * One cheap read answers the question, and a run that starts on a throttled
+ * account is refused before it spends anything.
+ *
+ * Returns `{ ok, detail }` rather than throwing, so the caller decides how to
+ * report it.
+ */
+async function preflightQuota(client) {
+  // Probing ONE endpoint is not enough, and that is measured rather than
+  // assumed: on 2026-12-11 `search` answered in 0.6 s while `/me/playlists` sat
+  // under a 20-hour Retry-After. Spotify throttles per endpoint group, so a
+  // single green probe would pass a run that then loses every playlist and
+  // library row. The corpus issues calls into all of these buckets, so all of
+  // them have to be answerable before the run is worth starting.
+  const probes = [
+    ['search', { query: 'test', limit: 1 }],
+    ['get_saved_counts', {}],
+    ['get_user_playlists', {}],
+    ['get_devices', {}],
+  ];
+  const blocked = [];
+  for (const [tool, args] of probes) {
+    try {
+      const result = await client.callTool(tool, args);
+      if (result?.isError !== true) continue;
+      const text = client.textOf(result);
+      if (looksThrottled(text) || /^timeout/i.test(text)) blocked.push(`${tool}: ${text.slice(0, 100)}`);
+    } catch (err) {
+      const message = String(err?.message ?? err);
+      if (looksThrottled(message) || /^timeout/i.test(message)) blocked.push(`${tool}: ${message.slice(0, 100)}`);
+    }
+  }
+  if (blocked.length === 0) return { ok: true, detail: '' };
+  return {
+    ok: false,
+    detail: `throttled buckets: ${blocked.join(' | ')}`,
+  };
+}
 
 // ---------------------------------------------------------------- chooser
 
@@ -363,7 +410,14 @@ async function main() {
 
   const chooser = buildChooser();
 
-  const client = await connect({ label: 'agent-eval', name: 'agent-eval', cwd: ROOT });
+  const client = await connect({
+    label: 'agent-eval',
+    name: 'agent-eval',
+    cwd: ROOT,
+    // `connect()` strips inherited SPOTIFY_MCP_* by design, so the flag has to
+    // be layered onto the sandbox explicitly rather than exported by the caller.
+    env: discoverPrep ? { SPOTIFY_MCP_V4_DISCOVER: '1' } : undefined,
+  });
   const listing = await client.rpc('tools/list', {});
   const tools = listing?.tools ?? [];
   const toolIndex = new Map(tools.map((t) => [t.name, t]));
@@ -382,7 +436,38 @@ async function main() {
     return 1;
   }
 
+  // Refuse to spend ten minutes measuring a throttled account. The probe is one
+  // cheap read; a run that starts under a multi-hour Retry-After produces forty
+  // unmeasured rows and a number nobody should quote.
+  const quota = await preflightQuota(client);
+  if (quota.detail) console.log(`agent-eval: ${quota.detail}`);
+  if (!quota.ok) {
+    client.close();
+    console.error('agent-eval: refusing to run against a throttled account — re-run when it has quota.');
+    return 3;
+  }
+
   let intents = allIntents;
+  if (discoverPrep) {
+    // M1 measurement: `discover` is a legitimate first step — the front door
+    // the plan says must not cost more turns than it saves. Treating it as
+    // preparation means a discover-then-call flow is scored on the call it
+    // chose, while the extra turn it spent is still counted. A run WITHOUT
+    // this flag is the same corpus with discover invisible, which is why the
+    // two runs are comparable.
+    if (!toolIndex.has('discover')) {
+      client.close();
+      console.error(
+        'agent-eval: --discover-prep needs the surface to register `discover`. ' +
+          'Start the server with SPOTIFY_MCP_V4_DISCOVER=1 (export it before running).',
+      );
+      return 1;
+    }
+    intents = intents.map((intent) => ({
+      ...intent,
+      may_call_first: [...new Set([...(intent.may_call_first ?? []), 'discover'])],
+    }));
+  }
   if (onlyIds) intents = intents.filter((i) => onlyIds.includes(i.id));
   if (limit !== null && Number.isFinite(limit)) intents = intents.slice(0, limit);
   if (intents.length === 0) {
@@ -398,6 +483,8 @@ async function main() {
 
   const rows = [];
   let errored = 0;
+  let consecutiveThrottled = 0;
+  let aborted = false;
 
   for (const intent of intents) {
     let row;
@@ -405,6 +492,22 @@ async function main() {
       const transcript = await driveIntent({ client, intent, tools, toolIndex, choose: chooser.choose });
       row = { ...scoreIntent({ intent, transcript }), transcript };
       if (verbose) console.log(`  ${row.id}: ${row.detail}`);
+
+      // Throttling is measured, not fatal — until it is systemic. If the account
+      // is parked under a multi-hour Retry-After, continuing spends ten minutes
+      // per row to produce rows that carry no evidence, and the report then
+      // looks like a design regression. Stop, keep what was measured, and say
+      // precisely why the rest is missing.
+      consecutiveThrottled = row.throttled === true ? consecutiveThrottled + 1 : 0;
+      if (consecutiveThrottled >= THROTTLE_ABORT_AFTER) {
+        aborted = true;
+        console.error(
+          `  ${row.id}: ${consecutiveThrottled} consecutive throttled intents — aborting the run ` +
+            'rather than producing unmeasured rows. Re-run when the account has quota.',
+        );
+        rows.push(row);
+        break;
+      }
     } catch (err) {
       // A chooser that fails is a fact about the run, not about the surface.
       // The row is kept, marked, and excluded from correctness — and the run
@@ -448,6 +551,7 @@ async function main() {
     corpus_tool_coverage: acceptedNames(intents).length,
     refused,
     errored,
+    aborted_for_throttling: aborted,
     summary,
     rows,
   };
@@ -464,10 +568,13 @@ async function main() {
   console.log(`mean turns    ${meanText(summary.turns)} (n=${summary.turns.n})`);
   console.log(`trap rate     ${pct(summary.traps.correct)} (n=${summary.traps.correct.n})`);
   console.log(`cost          ${surface.payloadChars} chars/turn × ${summary.cost.totalTurns} turns = ${summary.cost.totalPayloadChars} chars`);
+  if (summary.throttled > 0) console.log(`throttled     ${summary.throttled} row(s) unmeasured — excluded from every rate above`);
+  if (aborted) console.log(`aborted       run stopped after ${THROTTLE_ABORT_AFTER} consecutive throttled intents`);
   if (refused > 0) console.log(`refused       ${refused} write(s) with no dry_run — never executed`);
   if (errored > 0) console.log(`errored       ${errored} intent(s) — rerun before recording this as a baseline`);
   console.log(`\nwrote ${outPath}\nwrote ${mdPath}`);
 
+  if (aborted) return 3;
   if (errored > 0 && !allowErrors) return 2;
   return 0;
 }

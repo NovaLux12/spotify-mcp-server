@@ -278,7 +278,11 @@ describe('spotify_doctor', () => {
     assert.ok(report?.surface?.hidden_by_scopes.includes('playback'));
     assert.ok(report?.surface?.hidden_by_scopes.includes('playlists'));
     assert.ok(report?.surface?.hidden_by_scopes.includes('library'));
-    assert.ok(report?.surface?.hidden_by_scopes.includes('following'));
+    // #1702: `following` is no longer hidden by scopes. Its writes were removed
+    // by Spotify, so the row is `readOnlySafe` and a module with no writes is
+    // exempt from the WRITE-scope filter — hiding it dropped three reads from a
+    // grant that authorises them.
+    assert.ok(!report?.surface?.hidden_by_scopes.includes('following'));
     assert.ok(!report?.surface?.exposed_modules.includes('playback'));
   });
 

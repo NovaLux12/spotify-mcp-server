@@ -118,8 +118,14 @@ describe('scope-filtered module registration (#1020)', () => {
   it('reports the partially registered modules instead of an absent one', async () => {
     const server = await register({ scope: READ_ONLY_GRANT });
     const filtered = new Set(filteredModuleKeys(server));
-    assert.ok(filtered.has('library') && filtered.has('playlists') && filtered.has('following'),
-      `expected the three scope-gated registration keys to be scope_filtered, got [${[...filtered].join(', ')}]`);
+    // #1702: `following` left this set. Its mutating half was removed with
+    // Spotify's February 2026 endpoint removals, so the row is `readOnlySafe`
+    // and a module with no writes is exempt from scope filtering by design —
+    // filtering it would drop `following_analytics` from a grant that
+    // authorises it. The assertion here is therefore "these two still split",
+    // and the follow module is asserted to be fully present instead.
+    assert.ok(filtered.has('library') && filtered.has('playlists'),
+      `expected library and playlists to be scope_filtered, got [${[...filtered].join(', ')}]`);
     assert.ok(moduleToolNames(server, 'library').length > 0, 'a scope_filtered module must own its surviving tools');
     // `moduleToolNames` returns the server metadata's own `readonly string[]`.
     // Copy before sorting: `sort()` in place would reorder the array the server
@@ -131,6 +137,18 @@ describe('scope-filtered module registration (#1020)', () => {
         'search_saved_shows', 'search_saved_tracks'],
       'the library module must register exactly its read-classified tools',
     );
+  });
+
+  it('keeps the whole follow module under a read-only grant, because it has no writes', async () => {
+    // #1702. The module's mutating half is gone (Spotify removed the artist
+    // follow endpoints in Feb 2026), so `readOnlySafe` is true and the module
+    // registers in full — no scope filtering, nothing to hide. Before this, all
+    // three tools vanished from a read-only surface.
+    const server = await register({ scope: READ_ONLY_GRANT });
+    const names = new Set(toolNames(server));
+    for (const name of ['get_followed_artists', 'check_following_artists', 'following_analytics']) {
+      assert.ok(names.has(name), `${name} is a read and must survive a read-only grant`);
+    }
   });
 
   it('keeps the schema budget measured for a partially registered module', async () => {

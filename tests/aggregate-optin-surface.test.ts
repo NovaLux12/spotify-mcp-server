@@ -49,7 +49,7 @@ import {
   aggregateGatedEnvVars,
   applyToolAnnotations,
   applyToolOutputSchemas,
-  assertSingleAggregateGatedFlag,
+  assertAggregateGatedFlags,
   assertToolNamingPolicy,
   collectAggregateSurfaceMeasurement,
   declaredGatedToolDelta,
@@ -141,16 +141,22 @@ async function measureBothSurfaces(): Promise<{ off: Surface; on: Surface }> {
     }
   };
 
-  const prior = process.env[OPT_IN];
+  // Every declared flag, not just the analytics one: `declaredGatedToolDelta()`
+  // sums every gated entry, so a harness that flipped one flag would disagree
+  // with the manifest the moment a second opt-in exists.
+  const flags = aggregateGatedEnvVars();
+  const prior = new Map(flags.map((flag) => [flag, process.env[flag]]));
   try {
-    delete process.env[OPT_IN];
+    for (const flag of flags) delete process.env[flag];
     const off = await measureOnce();
-    process.env[OPT_IN] = '1';
+    for (const flag of flags) process.env[flag] = '1';
     const on = await measureOnce();
     return { off, on };
   } finally {
-    if (prior === undefined) delete process.env[OPT_IN];
-    else process.env[OPT_IN] = prior;
+    for (const flag of flags) {
+      if (prior.get(flag) === undefined) delete process.env[flag];
+      else process.env[flag] = prior.get(flag);
+    }
   }
 }
 
@@ -164,8 +170,12 @@ function derivedGatedSchemaBytes(): number {
 
 /** The three opt-in figures the generated block must state, measured here. */
 function optInExpectations(surfaces: { off: Surface; on: Surface }): Record<string, number> {
+  // The row is captioned with EVERY declared opt-in flag, joined, because the
+  // measurement flips all of them in one pass. Labelling it with one flag would
+  // describe an installation that does not exist as soon as there are two.
+  const label = aggregateGatedEnvVars().map((flag) => `\`${flag}=1\``).join(' + ');
   return {
-    [`\`${OPT_IN}=1\``]: surfaces.on.schemaBytes,
+    [label]: surfaces.on.schemaBytes,
     'Added by the opt-in': surfaces.on.schemaBytes - surfaces.off.schemaBytes,
     'Headroom with the opt-in': AGGREGATE_SURFACE_LIMITS.maxBytes - surfaces.on.schemaBytes,
   };
@@ -249,26 +259,28 @@ describe('the aggregate budget describes the opted-in surface too (#1493)', () =
     assert.equal(on.toolCount - off.toolCount, declaredGatedToolDelta());
   });
 
-  it('the manifest gates exactly one env var, and it is the one measured here', () => {
-    // Pins the name, so a renamed flag moves these tests rather than silently
-    // measuring nothing.
-    assert.deepEqual(aggregateGatedEnvVars(), [OPT_IN]);
+  it('the manifest declares every gated flag, and this harness flips all of them', () => {
+    // Pins the flag the analytics table is about, so a renamed gate moves this
+    // test rather than silently measuring nothing.
+    assert.ok(aggregateGatedEnvVars().includes(OPT_IN), `expected ${OPT_IN} among ${aggregateGatedEnvVars().join(', ')}`);
+    // v4 M1 added a second opt-in. The census flips every declared flag in one
+    // pass, so a list longer than one is a supported shape now — the earlier
+    // rule refused it because the measurement could only flip a hard-coded
+    // variable.
+    assert.ok(aggregateGatedEnvVars().length >= 1);
+    assert.deepEqual(aggregateGatedEnvVars(), [...new Set(aggregateGatedEnvVars())].sort());
   });
 
-  it('a second declared gated flag is refused, not measured', () => {
-    // The guard is the load-bearing part. Asserting `deepEqual` on the constant
-    // above reads the same whether or not `assertSingleAggregateGatedFlag`
-    // exists, so it could never detect the guard's absence — which is how a
-    // claim that lived in four comments shipped with no code behind it. Drive
-    // the function with a two-flag list instead.
-    assert.throws(
-      () => assertSingleAggregateGatedFlag(['SPOTIFY_MCP_ALPHA', 'SPOTIFY_MCP_BETA']),
-      /2 gated flags declared/,
-    );
-    // And the shapes either side of the boundary must be exempt, or the guard
-    // is a tripwire rather than a rule.
-    assert.doesNotThrow(() => assertSingleAggregateGatedFlag([]));
-    assert.doesNotThrow(() => assertSingleAggregateGatedFlag([OPT_IN]));
+  it('refuses a gated flag that is not an env-var name', () => {
+    // The guard that replaced "only one flag": a `gatedBy` naming nothing would
+    // be measured by setting a variable no module reads, and the table would
+    // report the default surface under an opt-in caption.
+    assert.throws(() => assertAggregateGatedFlags(['']), /not an env-var name/);
+    assert.throws(() => assertAggregateGatedFlags(['   ']), /not an env-var name/);
+    // And the shapes that matter must be exempt, or the guard is a tripwire.
+    assert.doesNotThrow(() => assertAggregateGatedFlags([]));
+    assert.doesNotThrow(() => assertAggregateGatedFlags([OPT_IN]));
+    assert.doesNotThrow(() => assertAggregateGatedFlags(['SPOTIFY_MCP_ALPHA', 'SPOTIFY_MCP_BETA']));
   });
 
   it('aggregate-budget states the opted-in surface, its delta, and its headroom', async () => {

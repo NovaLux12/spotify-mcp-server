@@ -24,6 +24,35 @@ const STEP_TOOL = 'tool';
 const STEP_ANSWER = 'answer';
 
 /**
+ * Does this error text mean Spotify was throttling us rather than answering?
+ *
+ * Two shapes, because the server surfaces them differently and only one of them
+ * is loud:
+ *
+ *   1. The server caught the 429 and said so — `clean_all_playlists was
+ *      rate-limited by Spotify; retry after 85447 seconds.`
+ *   2. The server slept out `Retry-After` and the harness's own 120-second
+ *      bound fired first — `timeout: tools/call`. Measured on 2026-12-11: a run
+ *      recorded 59 of these across 22 of 40 rows while the account sat under a
+ *      20-hour Retry-After, and every one scored as a miss.
+ *
+ * The second shape is the dangerous one. A timeout is indistinguishable from a
+ * genuine hang at the harness, but it is *not* evidence about the tool
+ * boundary — and scoring it as a wrong answer is how a throttled account reads
+ * as a design regression. That is exactly the "a value that could not be read
+ * was coerced into a plausible one" failure AGENTS.md §6 records, with the sign
+ * flipped: a failure that could not be attributed was attributed to the thing
+ * being measured.
+ *
+ * @param {unknown} text
+ * @returns {boolean}
+ */
+export function looksThrottled(text) {
+  if (typeof text !== 'string') return false;
+  return /rate[- ]limited|retry after|\b429\b|quota/i.test(text) || /^timeout: tools\/call$/.test(text.trim());
+}
+
+/**
  * Is an argument present and non-empty?
  *
  * `0` and `false` are legitimate values (volume 0, shuffle off) and must count
@@ -127,11 +156,21 @@ export function scoreIntent({ intent, transcript }) {
 
   const resultOk = accepted === true ? answerCall.isError !== true : null;
 
+  // A call that was throttled is UNMEASURED, not wrong. It is excluded from
+  // `resultOk` and from `correct`, and reported in its own column, so a bad
+  // hour cannot be read as a design regression.
+  const throttled = calls.some((call) => call.isError === true && looksThrottled(call.errorText));
+  const measuredResult = throttled ? null : resultOk;
+
   const clarified = accepted === null && endedWithAnswer(steps);
   const clarifyCounts = clarified && intent.clarify_ok === true;
 
   let correct;
-  if (accepted === true) correct = argsOk === true && resultOk === true;
+  if (throttled && accepted !== false) {
+    // The call was right (or at least not proven wrong) and the answer never
+    // came back. Unmeasured: not in the numerator, not in the denominator.
+    correct = null;
+  } else if (accepted === true) correct = argsOk === true && resultOk === true;
   else if (accepted === false) correct = false;
   // accepted === null: the agent neither called an accepted tool nor asked a
   // permitted question. A permitted clarification is a hit; silence is a miss,
@@ -145,6 +184,10 @@ export function scoreIntent({ intent, transcript }) {
     if (prepOnly) {
       const names = [...new Set(calls.map((c) => c.name))].join(', ');
       return `only preparation (${names}) — never reached an answering tool`;
+    }
+    if (throttled && accepted !== false) {
+      const why = calls.find((c) => c.isError === true)?.errorText ?? '';
+      return `throttled, so unmeasured — ${why.slice(0, 90)}`;
     }
     if (answerCall && accepted === false) {
       return `chose \`${answerCall.name}\`, outside the accepted set (${accept.join(', ')})`;
@@ -168,7 +211,8 @@ export function scoreIntent({ intent, transcript }) {
     chosen: answerCall ? answerCall.name : null,
     accepted,
     argsOk,
-    resultOk,
+    resultOk: measuredResult,
+    throttled,
     clarified,
     correct,
     turns: calls.length,
@@ -249,6 +293,10 @@ export function summarize(rows, surface) {
     turns: meanOf(all.map((r) => r.turns)),
     exhausted: all.filter((r) => r.exhausted).length,
     clarified: all.filter((r) => r.clarified).length,
+    // Rows whose answer never came back because the account was throttled.
+    // Reported separately and excluded from every rate, so a bad hour cannot be
+    // read as a design regression.
+    throttled: all.filter((r) => r.throttled === true).length,
     traps: {
       intents: traps.length,
       correct: rateOf(traps.map((r) => r.correct)),

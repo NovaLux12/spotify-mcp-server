@@ -1381,10 +1381,11 @@ const aggregateSurfaceFacts = Object.freeze({
   // only the off pass told a maintainer how much room they had and it was the
   // wrong room for anyone who set the flag.
   //
-  // `gatedBy` is read off the manifest's `gatedSurface` entries rather than
-  // typed here. `aggregateGatedEnvVars()` throws if more than one flag is ever
-  // declared, because a second opt-in means a third surface and these figures
-  // would be describing an installation that does not exist.
+  // The flags come from the manifest's `gatedSurface` entries rather than being
+  // typed here, and the measurement pass below flips the same list — so the
+  // caption cannot name a surface the numbers were not taken from. (It used to
+  // flip one hard-coded variable and refuse a second declared flag; v4 M1
+  // needed a second flag, so the census learned to flip all of them.)
   optInGatedBy: aggregateGatedEnvVars(),
   // The gated harness's own opt-in-OFF pass, kept so `checkAggregateSurfaceTruth`
   // can prove the two harnesses agree. Without it the opt-in row is a number
@@ -2040,17 +2041,23 @@ async function measureGatedSurface() {
     }
   };
 
-  const prior = process.env.SPOTIFY_MCP_EXPERIMENTAL_ANALYTICS;
+  // Every declared gated flag is flipped, not one hard-coded variable: the
+  // caption prints `aggregateGatedEnvVars()` and the measurement must be the
+  // same list, or the table describes an installation that does not exist.
+  const optInFlags = aggregateGatedEnvVars();
+  const prior = new Map(optInFlags.map((flag) => [flag, process.env[flag]]));
   let optedIn;
   let off;
   try {
-    delete process.env.SPOTIFY_MCP_EXPERIMENTAL_ANALYTICS;
+    for (const flag of optInFlags) delete process.env[flag];
     off = await measurePass();
-    process.env.SPOTIFY_MCP_EXPERIMENTAL_ANALYTICS = '1';
+    for (const flag of optInFlags) process.env[flag] = '1';
     optedIn = await measurePass();
   } finally {
-    if (prior === undefined) delete process.env.SPOTIFY_MCP_EXPERIMENTAL_ANALYTICS;
-    else process.env.SPOTIFY_MCP_EXPERIMENTAL_ANALYTICS = prior;
+    for (const flag of optInFlags) {
+      if (prior.get(flag) === undefined) delete process.env[flag];
+      else process.env[flag] = prior.get(flag);
+    }
   }
   const offNames = new Set(off.names);
   // Only names the opt-in ADDS are gated. A name missing from both passes is a
@@ -2148,8 +2155,9 @@ function aggregateBudgetBlock(census) {
   // `tests/doc-figures.test.ts`'s shared row parser read them: it matches a
   // leading `| <label> | <digits>B |`. A `+9,988B, +11 tools` cell parses as
   // nothing there, so the tool count moves to the source column.
+  const optInFlags = facts.optInGatedBy.map((flag) => `\`${flag}=1\``).join(' + ');
   const optInRows = [
-    `| \`${facts.optInGatedBy.join('`, `')}=1\` | ${formatInteger(facts.optInBytes)}B | ${formatInteger(facts.optInToolCount)} tools — the same measurement, registered with the opt-in on |`,
+    `| ${optInFlags} | ${formatInteger(facts.optInBytes)}B | ${formatInteger(facts.optInToolCount)} tools — the same measurement, registered with every declared opt-in on |`,
     `| Added by the opt-in | ${formatInteger(facts.optInDeltaBytes)}B | +${formatInteger(facts.optInDeltaTools)} tools over the default surface, measured rather than summed (see below) |`,
     `| Headroom with the opt-in | ${formatInteger(facts.optInHeadroomBytes)}B | ${facts.optInHeadroomPercent.toFixed(1)}% of the enforced limit — **${facts.optInVerdict}** |`,
   ];

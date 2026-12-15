@@ -32,6 +32,8 @@ export interface ScoreRow {
   accepted: boolean | null;
   argsOk: boolean | null;
   resultOk: boolean | null;
+  /** Spotify was throttling us, so the result could not be measured. */
+  throttled?: boolean;
   clarified: boolean;
   correct: boolean | null;
   turns: number;
@@ -69,6 +71,8 @@ export interface Summary {
   turns: Mean;
   exhausted: number;
   clarified: number;
+  /** Rows excluded because the account was throttled, not because the tool failed. */
+  throttled: number;
   traps: { intents: number; correct: Rate; turns: Mean };
   byPhase: Record<string, { intents: number; correct: Rate; turns: Mean }>;
   cost: {
@@ -81,6 +85,15 @@ export interface Summary {
 }
 
 export declare function hasArg(args: Record<string, unknown>, key: string): boolean;
+
+/**
+ * Is this error text evidence of throttling rather than of a tool boundary?
+ *
+ * True for a caught 429 (`rate-limited … retry after …`) and for the harness's
+ * own `timeout: tools/call`, which is what a slept-out Retry-After looks like at
+ * the 120-second bound. A throttled call is unmeasured, never a wrong answer.
+ */
+export declare function looksThrottled(text: unknown): boolean;
 export declare function toolSteps(transcript: TranscriptStep[]): TranscriptStep[];
 export declare function endedWithAnswer(transcript: TranscriptStep[]): boolean;
 

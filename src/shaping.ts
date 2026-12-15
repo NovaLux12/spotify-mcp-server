@@ -3180,6 +3180,10 @@ export const OUTPUT_SCHEMA_BY_MODULE: Readonly<Record<string, OutputSchemaFamily
   // declares is that the tool returns an object rather than prose.
   'src/tools/doctortool.ts': 'card',
   'src/tools/swarm3_meta.ts': 'card',
+  // v4 M1. Same reason as the two above: `shapeDiscoveryResult` always attaches
+  // a payload, so a `card` (an object, contents unconstrained) is the honest
+  // declaration, and it is the family the other discovery module already uses.
+  'src/tools/discover.ts': 'card',
 });
 
 /**
