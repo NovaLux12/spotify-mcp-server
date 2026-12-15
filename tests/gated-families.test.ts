@@ -130,7 +130,7 @@ function registerGatedModules(): { registered: RegisteredTool[]; client: FakeCli
   return { registered, client };
 }
 
-const { registered: GATED_TOOLS, client: SHARED_CLIENT } = registerGatedModules();
+const { registered: GATED_TOOLS } = registerGatedModules();
 const names = new Set(GATED_TOOLS.map((t) => t.name));
 
 // ---------------------------------------------------------------------------

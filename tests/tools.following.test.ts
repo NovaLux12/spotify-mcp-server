@@ -65,7 +65,7 @@ function makeHarness(responder: Responder = () => null) {
     async put(path: string, body?: unknown): Promise<void> {
       calls.push({ method: 'PUT', path, arg: body });
     },
-    async putRaw(path: string, body: string, contentType?: string): Promise<void> {
+    async putRaw(path: string, body: string, _contentType?: string): Promise<void> {
       calls.push({ method: 'PUT_RAW', path, arg: body });
     },
     async delete(path: string, body?: unknown): Promise<void> {

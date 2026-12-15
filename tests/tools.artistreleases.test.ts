@@ -19,7 +19,7 @@
  */
 import './helpers/hermetic.js';
 
-import { describe, it, before, after, beforeEach, afterEach } from 'node:test';
+import { describe, it, after, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -71,9 +71,6 @@ type Responder = (url: URL) => { status?: number; body: unknown };
 
 let fetchUrls: string[] = [];
 let respond: Responder = () => ({ body: { items: [] } });
-
-const json = (body: unknown): Response =>
-  new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
 
 /** A 200 with an ETag absent, so nothing here can be answered by a 304. */
 function installFetch(): void {

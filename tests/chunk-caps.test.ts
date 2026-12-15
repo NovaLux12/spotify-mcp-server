@@ -114,14 +114,6 @@ function handlerFor(register: (server: never, client: never) => void, client: un
   return captured;
 }
 
-/** The `uris`/`ids` array of a recorded write body, narrowed rather than assumed. */
-function batchUris(body: unknown, key = 'uris'): string[] {
-  assert.ok(body !== null && typeof body === 'object' && key in body, `recorded body must carry ${key}: ${JSON.stringify(body)}`);
-  const value = (body as Record<string, unknown>)[key];
-  assert.ok(Array.isArray(value), `${key} must be an array: ${JSON.stringify(body)}`);
-  return value.filter((u): u is string => typeof u === 'string');
-}
-
 /**
  * The `uris` query parameter of a recorded `/me/library` request, decoded.
  *

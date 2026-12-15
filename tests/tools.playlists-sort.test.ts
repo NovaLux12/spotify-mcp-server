@@ -79,7 +79,6 @@ const episodeRow = (id: string, name: string): PlaylistItemObject =>
 
 function harness(items: PlaylistItemObject[]) {
   const registered: RegisteredTool[] = [];
-  const calls: RecordedCall[] = [];
   const server = {
     tool(name: string, description: string, schema: z.ZodRawShape, handler: RegisteredTool['handler']) {
       registered.push({ name, description, validate: (a) => z.object(schema).parse(a), handler });

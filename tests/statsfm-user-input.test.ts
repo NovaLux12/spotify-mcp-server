@@ -290,7 +290,6 @@ test('a tool that is not a stats.fm identity tool is untouched by the rename', a
   // boundary gate is scoped by the canonical field's presence precisely so
   // these keep meaning what they meant.
   initConfig({});
-  const h = makeHarness();
   const { registerUsersTools } = await import('../src/tools/users.js');
   const registered: RegisteredTool[] = [];
   const server = {

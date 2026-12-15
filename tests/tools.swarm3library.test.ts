@@ -504,7 +504,7 @@ describe('swarm3_library: duplicate versions and cross-edition albums (#761)', (
 describe('swarm3_library: cross-source reads (#761)', () => {
   it('never_played_saved subtracts the recently-played window and says how small that window is', async () => {
     const h = harness(FIXTURE);
-    const { payload, names, text } = await h.invoke('never_played_saved', SCAN);
+    const { payload, text } = await h.invoke('never_played_saved', SCAN);
 
     // tr-aurora is in the window; tr-aurora-x (the same title, saved from the
     // deluxe) is not; tr-cinder is local and out of scope. So the rows are

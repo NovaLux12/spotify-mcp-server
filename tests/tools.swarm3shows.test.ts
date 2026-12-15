@@ -1097,7 +1097,7 @@ describe('#1550 remove_saved_shows and remove_saved_episode gate at the family t
     // request: a caller padding a 9-item removal to 20 must not trip it, and a
     // caller padding 3 to 20 must not escape it.
     const h = harness({ savedShowIds: new Set(showIds(9)), elicit: false });
-    const out = await h.invoke('remove_saved_shows', { show_ids: showIds(20), dry_run: false });
+    await h.invoke('remove_saved_shows', { show_ids: showIds(20), dry_run: false });
     assert.equal(h.promptCount, 0);
     assert.equal(deletes(h).length, 1);
 

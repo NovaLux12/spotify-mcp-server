@@ -59,7 +59,7 @@ function harness(library: Library) {
   const calls: WalkCall[] = [];
   const client = {
     calls,
-    async get<T>(path: string, params?: Record<string, string>): Promise<T | null> {
+    async get<T>(path: string, _params?: Record<string, string>): Promise<T | null> {
       throw new Error(`unexpected GET ${path} — these tools only walk`);
     },
     async getAllPages<T>(

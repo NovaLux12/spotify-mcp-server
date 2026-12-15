@@ -61,7 +61,6 @@ import { registerDoctorTool } from '../src/tools/doctortool.js';
 import {
   PROCESS_LOCAL_DOCTOR_ROW_IDS,
   collectDoctorReport,
-  renderDoctorProse,
   type DoctorReport,
   type DoctorRow,
 } from '../src/tools/doctortool.js';

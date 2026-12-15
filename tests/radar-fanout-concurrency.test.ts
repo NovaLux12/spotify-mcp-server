@@ -634,7 +634,7 @@ describe('check_artist_releases fan-out (#783)', () => {
       assert.equal(p.total, 6);
       assert.deepEqual(p.items.map((d) => d.artist_id), h.ids);
 
-      const second = await h.call('artist_release_digest', {});
+      await h.call('artist_release_digest', {});
       // artist_release_digest deliberately does not advance `seen` (it is a
       // read; check_artist_releases is the one that persists), so there is no
       // second-run assertion here. What this guards is the thing a fan-out
@@ -717,7 +717,7 @@ describe('search_deep fan-out (#783)', () => {
   it('a type walk that fails propagates instead of reporting a half-walked type', async () => {
     const { server, registered } = fakeServer();
     const client = {
-      get: async (path: string, params?: Record<string, string>) => {
+      get: async (_path: string, params?: Record<string, string>) => {
         if (params?.type === 'album') throw new Error('search exploded');
         return { [`${params?.type}s`]: { items: [{ id: 'x', name: 'X', uri: 'u' }], total: 1 } };
       },

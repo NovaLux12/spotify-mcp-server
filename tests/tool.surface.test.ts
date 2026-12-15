@@ -84,8 +84,6 @@ interface Tool {
   annotations?: { readOnlyHint?: boolean; destructiveHint?: boolean; idempotentHint?: boolean; openWorldHint?: boolean };
 }
 
-interface JsonRpc { id?: number; result?: { tools?: Tool[] }; error?: { code: number; message: string } }
-
 // `string | undefined`, not `string`: the #889 cases below pass
 // `{ SPOTIFY_MCP_TOOLSETS: undefined }` on purpose - the key has to be
 // PRESENT-and-undefined so `hermeticServerEnv` deletes it, which is not the

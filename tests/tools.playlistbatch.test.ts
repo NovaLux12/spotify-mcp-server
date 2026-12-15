@@ -6,12 +6,10 @@ import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StubFromResponder } from './helpers/stub-client.js';
 import type { LegacyResponder } from './helpers/stub-client.js';
-import { SpotifyApiError, type SpotifyClient } from '../src/client.js';
+import { SpotifyApiError } from '../src/client.js';
 import { expandAlbumToTracks, registerPlaylistBatchTools } from '../src/tools/playlistbatch.js';
 import { installGatedPathContract } from '../src/gating.js';
 import { initConfig } from '../src/config.js';
-import type { SpotifyPaged } from '../src/types/spotify.js';
-interface RecordedCall { method: string; path: string; arg?: unknown; }
 type Responder = (path: string, arg: unknown, method?: string) => unknown;
 interface RegisteredTool { name: string; description: string; validate: (args: Record<string, unknown>) => Record<string, unknown>; handler: (args: Record<string, unknown>) => Promise<{ content: Array<{ type: string; text: string }>; structuredContent?: Record<string, unknown> }>; }
 function makeStubClient(responder: Responder) {
@@ -339,7 +337,7 @@ describe('move_items_between_playlists', () => {
       if (path === `/playlists/${MOVE_TARGET}/items`) return { items: [], total: 0, limit: 100, offset: 0, next: null } as unknown;
       return { items: [], total: 0, limit: 100, offset: 0, next: null } as unknown;
     });
-    const out = await h.invoke('move_items_between_playlists', { source_playlist_id: MOVE_SOURCE, target_playlist_id: MOVE_TARGET, mode: 'copy', filter: 'alice' });
+    await h.invoke('move_items_between_playlists', { source_playlist_id: MOVE_SOURCE, target_playlist_id: MOVE_TARGET, mode: 'copy', filter: 'alice' });
     const posts = h.client.calls.filter((c) => c.method === 'POST'); assert.equal(posts.length, 1); assert.deepEqual((posts[0].arg as { uris: string[] }).uris, [track('1')]);
   });
 });

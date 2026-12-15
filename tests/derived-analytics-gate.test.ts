@@ -48,7 +48,6 @@ import {
   REGISTRAR_MANIFEST,
   collectModuleSchemaBudgets,
   registerManifestModules,
-  serializedSchemaBytes,
 } from '../src/tools/annotations.js';
 import { SpotifyClient as RealSpotifyClient } from '../src/client.js';
 import { RETAINED_ANALYTICS_TOOLS as RETAINED } from './helpers/derived-analytics-oracle.js';

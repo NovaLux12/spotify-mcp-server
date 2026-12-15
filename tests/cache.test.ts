@@ -558,8 +558,7 @@ describe('cache: scoped invalidation (#893)', () => {
     let generation = 'before';
     let releaseRead: (() => void) | null = null;
     let gateRead = true;
-    globalThis.fetch = (async (url: unknown, init?: RequestInit) => {
-      const href = String(url);
+    globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
       const method = (init?.method ?? 'GET').toUpperCase();
       if (method !== 'GET') {
         generation = 'after';

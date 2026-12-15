@@ -26,7 +26,6 @@ import {
   isReceiptsPersistent,
   receiptMissMessage,
   receiptRetentionLabel,
-  receiptsFilePath,
   verifyReceipt,
   MAX_RECEIPTS,
   type Receipt,

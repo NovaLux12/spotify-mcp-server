@@ -19,7 +19,6 @@ import { join } from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StubFromResponder } from './helpers/stub-client.js';
 import type { LegacyResponder } from './helpers/stub-client.js';
-import type { SpotifyClient } from '../src/client.js';
 import { SpotifyApiError } from '../src/client.js';
 import { registerLibraryAnalyticsTools } from '../src/tools/libraryanalytics.js';
 import { initConfig, getConfig } from '../src/config.js';
@@ -833,7 +832,7 @@ describe('library_growth_report scanned vs in-window (#741)', () => {
 // That is a partial read, and it must not be reported as a complete one (#741).
 describe('library_coverage_report per-playlist walk cap (#741)', () => {
   const playlistItem = (id: string) => ({ track: { id } });
-  const build = (playlistItems: Array<{ track: { id: string } }>, savedIds: string[], scanCap: number) =>
+  const build = (playlistItems: Array<{ track: { id: string } }>, savedIds: string[], _scanCap: number) =>
     harness((path, params) => {
       if (path === '/me/tracks') return pagedResponder({ '/me/tracks': savedIds.map((id) => trackItem(id)) })(path, params);
       if (path === '/me/playlists') return pagedResponder({ '/me/playlists': [{ id: 'p1', name: 'Big' }] })(path, params);

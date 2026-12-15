@@ -207,7 +207,7 @@ test('get_now_playing formats paused episode payload via show.name path', async 
 test('get_now_playing returns friendly message on 204/null response', async () => {
   const { registered, calls } = makeHarness(); // get -> null
 
-  const out = text(await invoke(findTool(registered, 'get_now_playing')));
+  await invoke(findTool(registered, 'get_now_playing'));
 
   assert.equal(calls.length, 1);
   assert.equal(text(await invoke(findTool(registered, 'get_now_playing'))), 'Nothing is currently playing.');

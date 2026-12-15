@@ -391,7 +391,7 @@ function countBareStatsfmClients(raw: string): string[] {
   const hits: string[] = [];
   const source = blankNonCode(raw);
 
-  for (const m of source.matchAll(/new\s+StatsfmClient\s*\(\s*\)/g)) hits.push('bare new StatsfmClient()');
+  hits.push(...[...source.matchAll(/new\s+StatsfmClient\s*\(\s*\)/g)].map(() => 'bare new StatsfmClient()'));
 
   // `registerStatsfmTools(server)` — one argument at depth 1 means the client
   // default parameter builds a live client.

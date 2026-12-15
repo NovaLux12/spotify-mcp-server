@@ -63,8 +63,8 @@
         "label": "as unknown as T and : any are ratcheted separately, by t…"
       },
       {
-        "hash": "d8ef4bac91ed2b58",
-        "label": "Dead locals. tsconfig.json sets strict but not noUnusedL…"
+        "hash": "50dd226cad400439",
+        "label": "Dead locals. tsconfig.json sets noUnusedLocals and noUnu…"
       },
       {
         "hash": "b5047a7b8a149393",
@@ -1749,11 +1749,11 @@
         "label": "package.json bin field: { \"bin\": { \"spotify-mcp\": \"dist/…"
       },
       {
-        "hash": "4a35a45eefb0eccc",
+        "hash": "534300392e271974",
         "label": "tsconfig.json essentials: { \"compilerOptions\": { \"target…"
       },
       {
-        "hash": "7ad6625435956331",
+        "hash": "62b92857dd8fc82d",
         "label": "The three flags after strict are the ones that measured …"
       },
       {
@@ -7788,9 +7788,9 @@
     }
   ],
   "provenance": {
-    "head": "d6bbc16367780a56a73b44556488de152bd55654",
-    "base": "7d9c66be4f34c35f73b6540f56219d48334110cc",
-    "upstream": "7d9c66be4f34c35f73b6540f56219d48334110cc",
+    "head": "201d5be379b5f9893dd47bfd142d911fbde0b0ea",
+    "base": "bfd92937e1eb7db73a1cdbff1717bf1a9dfb6764",
+    "upstream": "bfd92937e1eb7db73a1cdbff1717bf1a9dfb6764",
     "behind": false
   },
   "reanchored": [
@@ -7846,6 +7846,15 @@
       "to": "70bf23cebb99cf0c",
       "toLabel": "These fail at runtime on app registrations created after…",
       "reason": "the sweep corrected this paragraph; the pinned text was replaced in the same tree",
+      "date": "2026-12-15"
+    },
+    {
+      "file": "AGENTS.md",
+      "hash": "d8ef4bac91ed2b58",
+      "label": "Dead locals. tsconfig.json sets strict but not noUnusedL…",
+      "to": "50dd226cad400439",
+      "toLabel": "Dead locals. tsconfig.json sets noUnusedLocals and noUnu…",
+      "reason": "noUnusedLocals and noUnusedParameters are now set: the sweep cleared the last 114 unused declarations, all in tests",
       "date": "2026-12-15"
     },
     {
@@ -8201,6 +8210,15 @@
     },
     {
       "file": "SPEC.md",
+      "hash": "4a35a45eefb0eccc",
+      "label": "tsconfig.json essentials: { \"compilerOptions\": { \"target…",
+      "to": "534300392e271974",
+      "toLabel": "tsconfig.json essentials: { \"compilerOptions\": { \"target…",
+      "reason": "tsconfig.json example now sets noUnusedLocals and noUnusedParameters",
+      "date": "2026-12-15"
+    },
+    {
+      "file": "SPEC.md",
       "hash": "4d13e6ab713a8b3a",
       "label": "| HTTP Status | Cause | MCP response | |---|---|---| | 4…",
       "to": "88e17d7ba9fcdf20",
@@ -8260,6 +8278,15 @@
       "to": "2d488f91402c304b",
       "toLabel": "| Family (manifest scopeKey) | publish default: true | p…",
       "reason": "the family table gains clean_backup_artifacts and its coverage of the non-library families sharing the backup directory (#1592)",
+      "date": "2026-12-15"
+    },
+    {
+      "file": "SPEC.md",
+      "hash": "7ad6625435956331",
+      "label": "The three flags after strict are the ones that measured …",
+      "to": "62b92857dd8fc82d",
+      "toLabel": "The three flags after strict are the ones that measured …",
+      "reason": "the prose saying the two flags are NOT set is now false after the sweep",
       "date": "2026-12-15"
     },
     {

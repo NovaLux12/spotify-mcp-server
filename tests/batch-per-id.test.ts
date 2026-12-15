@@ -222,7 +222,7 @@ function makeRecorder(options: ClientOptions = {}): Recorder {
       const perIdTrack = /^\/tracks\/(.+)$/.exec(path);
       if (perIdTrack) {
         const id = decodeURIComponent(perIdTrack[1]);
-        const spec = releases.find((r) => trackIds.includes(id)) ?? releases[0];
+        const spec = releases.find((_r) => trackIds.includes(id)) ?? releases[0];
         if (!trackIds.includes(id)) return {} as T;
         return {
           id,

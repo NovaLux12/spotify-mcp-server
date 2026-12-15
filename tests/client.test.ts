@@ -36,9 +36,9 @@
 
 import './helpers/hermetic.js';
 
-import { describe, it, before, after, beforeEach, afterEach, type TestContext } from 'node:test';
+import { describe, it, after, beforeEach, afterEach, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, writeFile, readFile, rm, mkdir } from 'node:fs/promises';
+import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -675,7 +675,7 @@ describe('SpotifyClient', () => {
       assert.equal(timer.delays.length, 0, 'no in-queue sleep on a retried 429');
     });
 
-    it('still fires cooldown accounting when a 429 lands on a retried attempt (issue #671)', async (t) => {
+    it('still fires cooldown accounting when a 429 lands on a retried attempt (issue #671)', async () => {
       await seedTokens();
       let apiCount = 0;
       responder = (url) => {

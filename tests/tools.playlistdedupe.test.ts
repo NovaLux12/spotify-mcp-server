@@ -12,7 +12,6 @@ import { z } from 'zod';
 import assert from 'node:assert/strict';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { SpotifyClient } from '../src/client.js';
-import type { PlaylistItemObject } from '../src/types/spotify.js';
 import { registerPlaylistTools } from '../src/tools/playlists.js';
 import { REMOVE_ELICIT_THRESHOLD } from '../src/tools/confirm.js';
 

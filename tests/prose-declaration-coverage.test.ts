@@ -34,7 +34,6 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const MODULE = join(ROOT, 'scripts/prose-manifest.mjs');
 const DECLARATION = join(ROOT, 'scripts/prose-manifest.d.mts');
 
 /**

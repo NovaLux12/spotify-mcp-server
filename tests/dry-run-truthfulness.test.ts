@@ -23,7 +23,6 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { SpotifyApiError, type SpotifyClient } from '../src/client.js';
 import { registerSwarm3LibraryTools } from '../src/tools/swarm3_library.js';
@@ -285,7 +284,7 @@ describe('#896 playlist_staleness_report: a preview that did not exist, and a 42
         if (behaviour === 'quota-third' && n === 3) {
           return () => { throw new SpotifyApiError(429, 'Too many requests', 5, 'RATE_LIMITED'); };
         }
-        return { rows: Array.from({ length: 40 }, (_, j) => ({ added_at: '2020-01-01T00:00:00Z' })), limit: 100 };
+        return { rows: Array.from({ length: 40 }, (_, _j) => ({ added_at: '2020-01-01T00:00:00Z' })), limit: 100 };
       }
       return null;
     });

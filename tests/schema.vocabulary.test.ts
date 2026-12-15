@@ -140,7 +140,7 @@ describe('cap vocabulary (#1626)', () => {
   it('every cap-shaped parameter name is one the gate has already seen', async () => {
     const surface = await liveSurface();
     const seen = new Set<string>();
-    for (const [name, tool] of Object.entries(surface)) {
+    for (const tool of Object.values(surface)) {
       for (const param of paramsOf(tool)) {
         if (isCapParam(param)) seen.add(param);
       }

@@ -1,6 +1,6 @@
 import { DEFAULT_TOKEN_FILE } from './helpers/hermetic.js';
 
-import { describe, it, mock, before, after, afterEach, type TestContext, type Mock } from 'node:test';
+import { describe, it, mock, after, afterEach, type TestContext, type Mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, chmodSync, statSync } from 'node:fs';

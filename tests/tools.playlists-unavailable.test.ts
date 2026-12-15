@@ -23,7 +23,6 @@ import { describe, it } from 'node:test';
 import { z } from 'zod';
 import assert from 'node:assert/strict';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { SpotifyClient } from '../src/client.js';
 import type { PlaylistItemObject } from '../src/types/spotify.js';
 import { StubFromResponder } from './helpers/stub-client.js';
 import type { LegacyResponder, StubCall } from './helpers/stub-client.js';
@@ -84,7 +83,6 @@ const playlistWithOneUnavailable = () => [trackRow('a', 'Alpha'), unavailableRow
 
 function harness(playlists: Record<string, PlaylistItemObject[]>) {
   const registered: RegisteredTool[] = [];
-  const calls: RecordedCall[] = [];
   const server = {
     tool(name: string, description: string, schema: z.ZodRawShape, handler: RegisteredTool['handler']) {
       registered.push({ name, description, validate: (a) => z.object(schema).parse(a), handler });

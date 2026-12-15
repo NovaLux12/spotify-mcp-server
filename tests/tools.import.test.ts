@@ -89,7 +89,7 @@ function harness(input: Responder | HarnessOptions = () => null) {
     },
     server: {
       getClientCapabilities: () => (elicitMode === 'none' ? {} : { elicitation: { form: {} } }),
-      elicitInput: async (request: { message: string }) => {
+      elicitInput: async (_request: { message: string }) => {
         events.push('prompt');
         return elicitMode === 'decline' ? { action: 'decline' } : { action: 'accept', content: { confirm: true } };
       },

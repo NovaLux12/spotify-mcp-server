@@ -25,7 +25,6 @@ import { afterEach, describe, it } from 'node:test';
 import { z } from 'zod';
 import assert from 'node:assert/strict';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { SpotifyClient } from '../src/client.js';
 import type { PlaylistItemObject } from '../src/types/spotify.js';
 import { initConfig } from '../src/config.js';
 import { StubFromResponder } from './helpers/stub-client.js';

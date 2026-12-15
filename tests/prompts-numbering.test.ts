@@ -16,12 +16,11 @@
  *    the right place to put that judgement rather than in the prose.
  *
  * 2. NO UNUSED DECLARATIONS IN src/prompts. `ranges` was computed and never
- *    interpolated and nothing failed, because the repo tsconfig leaves
- *    `noUnusedLocals` off. Turning it on repo-wide trips ~50 pre-existing
- *    hits in other modules (logout, resources, shaping, tools/*) — a separate
- *    decision outside this fix's file territory — so this runs the real
- *    compiler over `src/prompts/**` with the flag on instead and requires zero
- *    unused-declaration diagnostics there.
+ *    interpolated and nothing failed, because at the time the repo tsconfig
+ *    left `noUnusedLocals` off. The repo now sets both unused-declaration
+ *    flags, but this still runs the real compiler over `src/prompts/**` with
+ *    the flag on and requires zero unused-declaration diagnostics there, so a
+ *    prompt-only regression names the prompt rather than a whole-tree count.
  *
  * The `playlist_audit` expectations below are transcribed from the audit the
  * issue describes (duplicates → dead tracks → summary table) and from what

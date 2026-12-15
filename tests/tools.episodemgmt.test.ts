@@ -133,7 +133,7 @@ function harness(overrides: { episodes?: EpisodeItem[]; answer?: ElicitationAnsw
       return episodes.slice(0, opts?.maxItems ?? episodes.length);
     },
     async delete(path: string) { dels.push(path); return null; },
-    async put(path: string) { return null; },
+    async put(_path: string) { return null; },
   } as unknown as SpotifyClient;
   if (overrides.pager === 'missing') {
     delete (client as unknown as Record<string, unknown>).getAllPages;

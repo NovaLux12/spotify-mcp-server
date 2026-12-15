@@ -38,7 +38,7 @@ const HISTORY_ENTRY = z.object({
   offset: z.number().optional(),
 });
 
-async function readHistory({ tokenFile: DEFAULT_TOKEN_FILE }: { tokenFile: string }) {
+async function readHistory({ tokenFile: _tokenFile }: { tokenFile: string }) {
   return z.array(HISTORY_ENTRY).parse(JSON.parse(await readFile(historyFile, 'utf8')));
 }
 
@@ -1620,7 +1620,7 @@ test('get_artist_albums truncates to max_results with the shared footer math (#5
 
 test('get_artist_albums json mode returns the raw paged response as JSON (#51)', async () => {
   const paged = { items: [{ id: 'alb0', name: 'Album 0', uri: 'spotify:album:alb0' }], total: 9 };
-  const { registered, calls } = makeHarness(registerCatalogTools, {
+  const { registered } = makeHarness(registerCatalogTools, {
     getResponse: (path) => (path === '/artists/art1/albums' ? paged : undefined),
   });
 
@@ -2174,8 +2174,6 @@ test('catalog_batch_lookup accepts exactly 50 URIs and fans out per type', async
     name: `Album ${i}`,
     uri: `spotify:album:${String(100 + i).padStart(22, '0')}`,
   }));
-  const trackIds = tracks.map((t) => t.id);
-  const albumIds = albums.map((a) => a.id);
   const { registered, calls } = makeHarness(registerCatalogTools, {
     getResponse: (p, params) => {
       if (p === '/tracks') {
