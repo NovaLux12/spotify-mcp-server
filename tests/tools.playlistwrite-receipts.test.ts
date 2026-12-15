@@ -40,7 +40,7 @@ import type { LegacyResponder } from './helpers/stub-client.js';
 import { registerSwarm3PlaylistopsTools } from '../src/tools/swarm3_playlistops.js';
 import { registerExhaust2PlaylistsTools } from '../src/tools/exhaust2_playlists.js';
 import { initConfig } from '../src/config.js';
-import type { PlaylistItemObject, SpotifyPaged } from '../src/types/spotify.js';
+import type { PlaylistItemObject } from '../src/types/spotify.js';
 
 // ---------------------------------------------------------------------------
 // 1. The grep guard

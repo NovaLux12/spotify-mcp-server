@@ -123,7 +123,7 @@ describe('exhaustive-sweep skill gates its outbound writes (#722)', () => {
     );
 
     const enforced = new Set<string>();
-    for (const [number, text] of steps) {
+    for (const [, text] of steps) {
       for (const id of declaredGates(text)) enforced.add(id);
     }
 

@@ -15,7 +15,6 @@ import assert from 'node:assert/strict';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StubFromResponder } from './helpers/stub-client.js';
 import type { LegacyResponder } from './helpers/stub-client.js';
-import type { SpotifyClient } from '../src/client.js';
 import type { PlaylistItemObject, SpotifyPaged, SpotifyPlaylistSimple } from '../src/types/spotify.js';
 import { registerPlaylistDnaTools, describeCandidate, ARTIST_BONUS } from '../src/tools/playlistdna.js';
 import { initConfig, getConfig } from '../src/config.js';
@@ -23,12 +22,6 @@ import { initConfig, getConfig } from '../src/config.js';
 // ---------------------------------------------------------------------------
 // Stub plumbing (mirrors tests/tools.playlists-following.test.ts)
 // ---------------------------------------------------------------------------
-
-interface RecordedCall {
-  method: 'GET' | 'POST' | 'PUT' | 'PUT_RAW' | 'DELETE';
-  path: string;
-  arg?: unknown;
-}
 
 type Responder = (path: string, arg: unknown) => unknown;
 

@@ -80,7 +80,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { SpotifyClient } from '../src/client.js';
-import { wireTools, type WireTool } from './wire-registry.js';
+import { wireTools } from './wire-registry.js';
 import {
   AGGREGATE_SURFACE_LIMITS,
   loadManifestRegistrars,
@@ -124,9 +124,6 @@ async function measureManifestOwnership(): Promise<Map<string, string[]>> {
   await registerManifestModules(server, client, context);
   return new Map(REGISTRAR_MANIFEST.map((module) => [module.key, [...moduleToolNames(server, module.key)]]));
 }
-
-/** The one wire list, shared by every assertion that needs it. */
-const listWireTools = wireTools;
 
 /** Measured ownership, shared by every in-process assertion. */
 let ownershipPromise: Promise<Map<string, string[]>> | undefined;

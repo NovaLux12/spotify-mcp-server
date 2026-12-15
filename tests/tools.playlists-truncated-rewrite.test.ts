@@ -306,7 +306,7 @@ describe('#1310 the +1 probe boundary: 500 succeeds, 501 refuses', () => {
     const shortPage = Math.floor(cap / 10); // 50 rows, well under the cap
 
     const client = new StubFromResponder(
-      (path, params) => {
+      (_path, params) => {
         const offset = Number((params as Record<string, string> | undefined)?.offset ?? 0) || 0;
         return {
           items: rows.slice(offset, offset + shortPage).map((u) => trackRowForUri(u)),

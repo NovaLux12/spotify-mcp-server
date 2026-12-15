@@ -36,7 +36,7 @@ import { promisify } from 'node:util';
 import { mkdtemp, mkdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { lstatSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, join } from 'node:path';
+import { join } from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { SpotifyClient } from '../src/client.js';
 import { registerPortabilityTools } from '../src/tools/portability.js';
@@ -95,7 +95,7 @@ interface RegisteredTool {
 /** Minimal client: these reads are all local, so nothing here should be called. */
 function stubClient() {
   const calls: string[] = [];
-  const notCalled = (name: string) => (...args: unknown[]) => {
+  const notCalled = (name: string) => (..._args: unknown[]) => {
     calls.push(name);
     throw new Error(`stub client: ${name} must not be called for a refused local read`);
   };

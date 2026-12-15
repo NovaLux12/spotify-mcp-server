@@ -263,7 +263,6 @@ describe('#579 the gate fails closed, including for alwaysActive rows', () => {
     // the only thing that can move the verdict from 'active' to
     // 'toolset_trimmed' is the disable entry.
     const row = { ...alwaysActiveWriter, readOnlySafe: true };
-    const trimmed = new Set<string>();
     const bySet = moduleRegistrationStatus(row, {
       readOnly: false,
       disableOverrides: new Set<string>(),

@@ -39,8 +39,6 @@ import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { z } from 'zod';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 
 import { SpotifyClient } from '../src/client.js';
 import type { PlaylistItemObject } from '../src/types/spotify.js';

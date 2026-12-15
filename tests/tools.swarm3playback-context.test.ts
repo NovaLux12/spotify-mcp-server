@@ -34,7 +34,7 @@ function makeHarness(responder: (path: string, params?: Record<string, string>) 
     tool(name: string, _desc: string, _schema: z.ZodRawShape, handler: Registered['handler']) {
       registered.push({ name, handler });
     },
-    registerTool(name: string, config: { description?: string; inputSchema?: z.ZodType }, handler: Registered['handler']) {
+    registerTool(name: string, _config: { description?: string; inputSchema?: z.ZodType }, handler: Registered['handler']) {
       registered.push({ name, handler });
     },
   } as unknown as McpServer;

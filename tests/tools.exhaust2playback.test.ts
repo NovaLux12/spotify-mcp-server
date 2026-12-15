@@ -162,11 +162,6 @@ async function resetSidecar(): Promise<void> {
   // next test's "no positions" assertion, so both stores are reset together.
   await rm(positionsFile(), { force: true });
 }
-/** Remove the sidecar entirely (loadExhaust2Store then returns defaults). */
-async function clearSidecar(): Promise<void> {
-  await rm(exhaust2PlaybackFile(), { force: true });
-}
-
 // sidecar isolation per test file run
 import { mkdtemp, mkdir, writeFile, rm, chmod, stat, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';

@@ -732,7 +732,6 @@ describe('registry file (#602)', () => {
   });
 
   it('drops a malformed entry instead of taking the whole listing with it', async () => {
-    const { writeAccounts } = await import('../src/accounts.js');
     const path = join(root, 'partial.json');
     await writeFile(path, JSON.stringify({
       version: 1,

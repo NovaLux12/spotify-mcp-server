@@ -14,7 +14,6 @@ import assert from 'node:assert/strict';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StubFromResponder } from './helpers/stub-client.js';
 import type { LegacyResponder } from './helpers/stub-client.js';
-import type { SpotifyClient } from '../src/client.js';
 import type { SpotifyPaged } from '../src/types/spotify.js';
 import { getConfig } from '../src/config.js';
 import { registerAudiobookCopilotTools } from '../src/tools/audiobookcopilot.js';
@@ -22,12 +21,6 @@ import { registerAudiobookCopilotTools } from '../src/tools/audiobookcopilot.js'
 // ---------------------------------------------------------------------------
 // Stub plumbing (mirrors tests/tools.playlists-following.test.ts)
 // ---------------------------------------------------------------------------
-
-interface RecordedCall {
-  method: 'GET' | 'POST' | 'PUT' | 'PUT_RAW' | 'DELETE';
-  path: string;
-  arg?: unknown;
-}
 
 type Responder = (path: string, arg?: unknown) => unknown;
 
@@ -41,8 +34,6 @@ interface RegisteredTool {
     structuredContent?: Record<string, unknown>;
   }>;
 }
-
-type Registrar = (server: McpServer, client: SpotifyClient) => void;
 
 function makeStubClient(responder: Responder = () => null) {
   // #659: the shared stub. `getAllPages` is INHERITED from SpotifyClient, so the

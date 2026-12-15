@@ -87,7 +87,6 @@ function harness(opts: { answer?: Answer; capable?: boolean } = {}) {
   };
 }
 
-const textOf = (out: { content: Array<{ text: string }> }) => out.content[0]!.text;
 const payloadOf = (out: { structuredContent?: Record<string, unknown> }) => out.structuredContent ?? {};
 
 let tmp: string;
@@ -334,7 +333,7 @@ describe('clean_backup_artifacts (#1592)', () => {
     assert.equal(payloadOf(out).selected, 0);
     assert.equal(await exists(session), true);
 
-    const out2 = await h.invoke('clean_backup_artifacts', { dry_run: false, older_than_days: 0 });
+    await h.invoke('clean_backup_artifacts', { dry_run: false, older_than_days: 0 });
     assert.equal(await exists(session), false, 'an explicit older_than_days:0 is the opt-out from the window');
   });
 
@@ -446,7 +445,7 @@ describe('clean_backup_artifacts (#1592)', () => {
     assert.equal(payloadOf(preview).dry_run, true, 'the preview default survives the bypass');
     assert.equal(await exists(session), true);
 
-    const committed = await h.invoke('clean_backup_artifacts', { dry_run: false });
+    await h.invoke('clean_backup_artifacts', { dry_run: false });
     assert.equal(await exists(session), false, 'with the bypass set, dry_run:false commits');
   });
 

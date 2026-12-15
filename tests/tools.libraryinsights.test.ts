@@ -35,22 +35,11 @@ import { StubFromResponder } from './helpers/stub-client.js';
 import type { LegacyResponder } from './helpers/stub-client.js';
 import { registerLibraryInsightsTools, loadGenreTags, type GenreTagStore } from '../src/tools/libraryinsights.js';
 import { initConfig } from '../src/config.js';
-// `SpotifyClient` names the registrar's client parameter below. It was never
-// imported, so that annotation referred to nothing; tsx strips type positions
-// and the suite stayed green. Imported as a type — it is only ever a type
-// position here (#1408).
-import type { SpotifyClient } from '../src/client.js';
 import { armFileDeadline, FLEET_FILE_BUDGET_MS } from './helpers/file-deadline.js';
 
 // ---------------------------------------------------------------------------
 // Stub plumbing (mirrors tests/tools.playlists-following.test.ts)
 // ---------------------------------------------------------------------------
-
-interface RecordedCall {
-  method: 'GET' | 'POST' | 'PUT' | 'PUT_RAW' | 'DELETE';
-  path: string;
-  arg?: unknown;
-}
 
 type Responder = (path: string, params?: Record<string, string>) => unknown;
 
@@ -65,8 +54,6 @@ interface RegisteredTool {
     structuredContent?: Record<string, unknown>;
   }>;
 }
-
-type Registrar = (server: McpServer, client: SpotifyClient) => void;
 
 function makeStubClient(responder: Responder = () => null) {
   // #659: the shared stub. `getAllPages` is INHERITED from SpotifyClient, so

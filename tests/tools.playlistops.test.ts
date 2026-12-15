@@ -15,10 +15,9 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { StubFromResponder } from './helpers/stub-client.js';
 import type { LegacyResponder } from './helpers/stub-client.js';
-import type { SpotifyClient } from '../src/client.js';
 import { SpotifyApiError } from '../src/client.js';
 import { registerPlaylistOpsTools } from '../src/tools/playlistops.js';
-import type { PlaylistItemObject, SpotifyPaged } from '../src/types/spotify.js';
+import type { PlaylistItemObject } from '../src/types/spotify.js';
 
 // ---------------------------------------------------------------------------
 // Stub plumbing (mirrors tools.playlists-following.test.ts)
@@ -47,13 +46,6 @@ interface RegisteredTool {
 
 const wireCalls = (calls: RecordedCall[]) =>
   calls.map((c) => ({ method: c.method, path: c.path, arg: c.arg }));
-
-/** Per-call walk options, matching the real client's `GetAllPagesOptions`. */
-interface PageWalkOptions {
-  maxItems?: number;
-  initialOffset?: number;
-  onPage?: (info: { page: number; fetched: number }) => void;
-}
 
 function makeStubClient(responder: Responder = () => null) {
   // #659: the shared stub. `getAllPages` is INHERITED from SpotifyClient, so the
@@ -328,7 +320,7 @@ describe('merge_playlists', () => {
     const h = harness(
       playlistResponder(
         { [SRC_A]: sourceA, [SRC_B]: sourceB },
-        (path, body) => {
+        (path, _body) => {
           if (path === '/me/playlists') return { id: 'new-pl' };
           if (/^\/playlists\/new-pl\/items$/.test(path)) return { snapshot_id: 'snap-1' };
           return null;
@@ -588,7 +580,7 @@ describe('merge_playlists source walk (#902)', () => {
     // four first pages in flight in the same tick.
     const sources = [SRC_A, SRC_B, SRC_C, SRC_D];
     const playlists: Record<string, PlaylistItemObject[]> = {};
-    sources.forEach((id, s) => {
+    sources.forEach((id) => {
       playlists[id] = Array.from({ length: 120 }, (_, i) => item(`${id}${i}`));
     });
     const h = harness(playlistResponder(playlists, () => ({ snapshot_id: 's' }), 60));

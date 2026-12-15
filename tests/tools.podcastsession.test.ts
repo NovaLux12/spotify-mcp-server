@@ -14,7 +14,6 @@ import assert from 'node:assert/strict';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StubFromResponder } from './helpers/stub-client.js';
 import type { LegacyResponder } from './helpers/stub-client.js';
-import type { SpotifyPaged } from '../src/types/spotify.js';
 import { initConfig } from '../src/config.js';
 import { registerPodcastSessionTools, resetProfileCountryCache } from '../src/tools/podcastsession.js';
 

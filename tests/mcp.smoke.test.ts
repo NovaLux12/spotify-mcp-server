@@ -378,7 +378,7 @@ describe('MCP stdio smoke (real src/index.ts)', () => {
     // We exercise two sequential calls against the live stdio server.
     //
     // Call 1: local-only parse_spotify_uri (zero network — always succeeds).
-    const parseRes = await client.request('tools/call', {
+    await client.request('tools/call', {
       name: 'parse_spotify_uri',
       arguments: { uri: 'spotify:track:4iV5W9uYEdYUVa79Axb7Rh' },
     });

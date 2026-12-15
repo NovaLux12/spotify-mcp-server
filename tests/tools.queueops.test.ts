@@ -43,8 +43,7 @@ function harness(overrides: Partial<{
   // could show up here — and the paging walk it substituted was not the one
   // production runs. The shared stub runs the real walk and records the params
   // this file used to discard.
-  const read: LegacyResponder = (path, arg) => {
-    const params = arg as Record<string, string> | undefined;
+  const read: LegacyResponder = (path, _arg) => {
     getCalls.push(path);
       if (path === '/me/player/queue') return overrides.queueData ?? { currently_playing: track('cur'), queue: [track('q1'), track('q2')] };
       if (path === '/me' && overrides.meResponse) return overrides.meResponse;
@@ -322,7 +321,7 @@ describe('queueops', () => {
   });
   it('queue_playlist handles album source', async () => {
     const h = harness({ albumTracks: [track('al1'), track('al2')] });
-    const out = await h.invoke('queue_playlist', { source_uri: 'spotify:album:alb1', mode: 'append' });
+    await h.invoke('queue_playlist', { source_uri: 'spotify:album:alb1', mode: 'append' });
     assert.equal(h.posts.length, 2);
   });
   it('queue_playlist mode=replace refuses with ok:false (never silently appends)', async () => {

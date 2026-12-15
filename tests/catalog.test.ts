@@ -21,7 +21,6 @@ import './helpers/hermetic.js';
 
 import { describe, it, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 

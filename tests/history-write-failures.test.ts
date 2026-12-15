@@ -26,7 +26,7 @@
 
 import { DEFAULT_TOKEN_FILE } from './helpers/hermetic.js';
 
-import { describe, it, before, after, beforeEach, afterEach } from 'node:test';
+import { describe, it, after, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { chmod, mkdtemp, rm, writeFile, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';

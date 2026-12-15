@@ -40,7 +40,6 @@ import { SpotifyClient } from '../src/client.js';
 import { moduleBlockedByScopes, scopesFor } from '../src/scopefilter.js';
 import { REGISTRAR_MANIFEST, registerManifestModules } from '../src/tools/annotations.js';
 import {
-  DEFAULT_SCOPE_PROFILE,
   KNOWN_SPOTIFY_SCOPES,
   type KnownScope,
   SCOPE_PROFILE_NAMES,

@@ -105,7 +105,7 @@ function harness(options: Options = {}) {
   const meta = (r: Release, withTracks: { tracks: { items: Track[] } }) => ({ ...r, ...withTracks });
 
   const client = {
-    async get(path: string, params: Record<string, string> = {}) {
+    async get(path: string, _params: Record<string, string> = {}) {
       // #1224: the album fan-in is per id now — the `?ids=` batch route is
       // removed — so the fixture serves one album per request and never sees
       // the bare `/albums` path at all.
@@ -252,7 +252,7 @@ describe('album_track_explorer discloses its comparison bound', () => {
     const albumTrackList = [track('Record One opener', 1, 1000), track('Record One second', 2, 1000)];
     const walkBounds: number[] = [];
     const client = {
-      async get(path: string, params: Record<string, string> = {}) {
+      async get(path: string, _params: Record<string, string> = {}) {
         if (path === `/albums/${ALBUM_ID}`) {
           return { id: ALBUM_ID, name: 'Record One', release_date: '2020-01-01', total_tracks: 2, artists: [{ id: ARTIST_ID }], label: 'Test', tracks: { items: [] } };
         }

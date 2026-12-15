@@ -34,7 +34,7 @@ const HISTORY_ENTRY = z.object({
   offset: z.number().optional(),
 });
 
-async function readHistory({ tokenFile }: { tokenFile: string }) {
+async function readHistory({ tokenFile: _tokenFile }: { tokenFile: string }) {
   return z.array(HISTORY_ENTRY).parse(JSON.parse(await readFile(historyFile, 'utf8')));
 }
 

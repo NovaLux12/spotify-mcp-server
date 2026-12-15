@@ -305,6 +305,8 @@ API's answer rather than a local fact.
     "moduleResolution": "Node16",
     "outDir": "dist",
     "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
@@ -314,8 +316,9 @@ API's answer rather than a local fact.
 ```
 
 The three flags after `strict` are the ones that measured clean over both `src`
-and `tests` when #585 turned on the strict family. `noUnusedLocals`,
-`noUnusedParameters`, `noUncheckedIndexedAccess`,
+and `tests` when #585 turned on the strict family. `noUnusedLocals` and
+`noUnusedParameters` are set: the sweep that turned them on cleared the last
+unused declarations, all in `tests/`. `noUncheckedIndexedAccess`,
 `noPropertyAccessFromIndexSignature` and `exactOptionalPropertyTypes` are NOT
 set, and the counts that keep them out are in AGENTS.md.
 

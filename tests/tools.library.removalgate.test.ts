@@ -47,7 +47,7 @@ function makeStubClient() {
   const client = {
     calls,
     tokenFile: DEFAULT_TOKEN_FILE,
-    async get<T>(path: string, params?: Record<string, string>): Promise<T | null> {
+    async get<T>(path: string, _params?: Record<string, string>): Promise<T | null> {
       calls.push({ method: 'GET', path });
       // The post-write receipt reads /me/library/contains. A removal expects
       // absence, but the value is irrelevant here: what matters is that this

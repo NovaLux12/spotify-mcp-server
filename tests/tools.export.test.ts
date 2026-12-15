@@ -26,12 +26,6 @@ import { parseCsvDocument, FORMULA_LEAD } from './csv-reader.js';
 // Stub plumbing
 // ---------------------------------------------------------------------------
 
-interface RecordedCall {
-  method: string;
-  path: string;
-  arg?: unknown;
-}
-
 type Responder = (path: string, arg?: unknown) => unknown;
 
 interface RegisteredTool {

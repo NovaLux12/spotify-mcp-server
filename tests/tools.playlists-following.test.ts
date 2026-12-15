@@ -22,7 +22,6 @@ import { StubFromResponder } from './helpers/stub-client.js';
 import type { LegacyResponder } from './helpers/stub-client.js';
 import type { SpotifyClient } from '../src/client.js';
 import { isGatedPath } from '../src/gating.js';
-import type { SpotifyPaged } from '../src/types/spotify.js';
 import { registerPlaylistTools, walkTruncationNotice } from '../src/tools/playlists.js';
 import { registerFollowingTools } from '../src/tools/following.js';
 import { registerPlaylistFollowTools } from '../src/tools/playlistfollow.js';
@@ -3143,9 +3142,6 @@ describe('#1237 update_playlist and replace_playlist_items refuse in one shape',
   // the shape of a refusal did. This pins the boundary from both sides, using
   // the real exported constants, so a future threshold edit fails here.
   it('prompt conditions are unchanged: the gates still fire at the documented thresholds', async () => {
-    const responder: Responder = (path) =>
-      path === '/playlists/pl1' ? { id: 'pl1', public: false, collaborative: false } : { snapshot_id: 'snap1' };
-
     const removeAt = async (n: number) => {
       const h = verdictHarness(() => ({ snapshot_id: 'snap1' }), OMIT);
       await h.invoke('remove_from_playlist', {

@@ -38,7 +38,6 @@ import {
   installToolErrorBoundary,
   registerManifestModules,
 } from '../src/tools/annotations.js';
-import { registerSwarm3MetaTools } from '../src/tools/swarm3_meta.js';
 import type { SpotifyClient } from '../src/client.js';
 
 /** A client stub that never reaches Spotify: no tool here calls out. */

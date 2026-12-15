@@ -45,13 +45,14 @@ of an object literal type is assignable to `Record<string, unknown>`, an
 `interface` is not, and that difference is the whole reason `as unknown as` was
 needed at all.
 
-**Dead locals.** `tsconfig.json` sets `strict` but not `noUnusedLocals` /
-`noUnusedParameters`. Turning them on was measured for #1202 and is not landed:
-`npx tsc --noEmit --noUnusedLocals --noUnusedParameters` reports **128 errors
-across 128 files** on `main` (f3b6ee80), the large majority unused *imports*
-after module splits. That is a mechanical sweep across a quarter of `src/`, not
-a cast fix, and bundling it here would have buried the six files this change
-actually touches. It wants its own PR, one that does nothing else.
+**Dead locals.** `tsconfig.json` sets `noUnusedLocals` and
+`noUnusedParameters`. Turning them on was measured for #1202 and deferred while
+the tree carried 128 unused declarations; the sweep that landed them cleared
+the last 114, all in `tests/` (the split-era `src/` imports were already gone).
+An unused import, local or parameter now fails `tsc`. Where a signature forces
+a parameter a function does not need, spell it `_name` — or discard it with
+`void _x;` where the parameter exists for a shared registrar signature, as
+below.
 
 **The two `void _x;` statements.** `src/tools/playlistdna.ts` and
 `src/tools/statsfm_taste.ts` each discard a parameter a shared registrar

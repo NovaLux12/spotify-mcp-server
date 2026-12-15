@@ -63,8 +63,7 @@ import { registerSwarm3DiscoveryTools } from '../src/tools/swarm3_discovery.js';
 import { registerSwarm3bDiscoveryTools } from '../src/tools/swarm3b_discovery.js';
 import { registerSwarm3ShowsTools } from '../src/tools/swarm3_shows.js';
 import { collectDoctorReport } from '../src/tools/doctortool.js';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { lineOf, splitCommentsAndCode, walkTypeScriptFiles } from './ts-source-scan.js';
 
 // ---------------------------------------------------------------------------
@@ -396,7 +395,7 @@ describe('find_show_by_publisher reports an absent facet as "not searched" (#639
 
   it('reports publisher_matches:null, NOT 0 — a zero reads as "none found"', async () => {
     const { invoke } = harness(library(), registerSwarm3ShowsTools);
-    const { text, payload } = await invoke('find_show_by_publisher', { query: 'Wondery', response_format: 'json' });
+    const { payload } = await invoke('find_show_by_publisher', { query: 'Wondery', response_format: 'json' });
     assert.equal(payload.publisher_facet_available, false);
     assert.equal(payload.publisher_matches, null, 'null = not searched; 0 = none found. They are different facts.');
     assert.equal(payload.reason as string, facetUnavailableReason('publisher', 'show'));

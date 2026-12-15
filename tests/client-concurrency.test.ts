@@ -54,7 +54,7 @@
 
 import './helpers/hermetic.js';
 
-import { describe, it, before, after, beforeEach, afterEach, type TestContext } from 'node:test';
+import { describe, it, after, beforeEach, afterEach, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';

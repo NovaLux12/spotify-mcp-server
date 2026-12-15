@@ -291,7 +291,7 @@ test('market_availability issues every market probe concurrently (#851)', async(
   const registered: RegisteredTool[] = [];
   const server: any = { tool(name:string, desc:string, schema:any, handler:any){ registered.push({ name, description: desc, schema, handler }); } };
   const client: any = {
-    get: async (path:string, params?:Record<string,string>) => {
+    get: async (_path:string, params?:Record<string,string>) => {
       const m = String(params?.market);
       inFlight.add(m); observed.push(m);
       seen++;
@@ -341,7 +341,7 @@ test('market_availability keeps a false is_playable distinct from a failed probe
   const registered: RegisteredTool[] = [];
   const server: any = { tool(name:string, desc:string, schema:any, handler:any){ registered.push({ name, description: desc, schema, handler }); } };
   const client: any = {
-    get: async (path:string, params?:Record<string,string>) => {
+    get: async (_path:string, params?:Record<string,string>) => {
       if (params?.market === 'JP') return { name:'Hit', is_playable:false };
       if (params?.market === 'DE') throw new SpotifyApiError(429, 'rate limited', 3);
       return { name:'Hit', is_playable:true };

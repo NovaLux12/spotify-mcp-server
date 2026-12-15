@@ -121,7 +121,7 @@ async function startServer(
    */
   readyTimeoutMs = 30_000,
 ): Promise<Started> {
-  const { env, home: childHome } = hermeticServerEnv(
+  const { env } = hermeticServerEnv(
     { SPOTIFY_MCP_TOKEN_FILE: tokenFile, ...overrides },
     label,
   );

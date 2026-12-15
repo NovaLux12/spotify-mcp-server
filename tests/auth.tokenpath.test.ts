@@ -104,11 +104,6 @@ function nearlyExpired(token: string): TokenFile {
   return { access_token: token, refresh_token: `refresh-${token}`, expires_at: Date.now() + 5_000 };
 }
 
-/** Also inside the 60s window, but with an expiries ordering the caller chose. */
-function expiringIn(ms: number, token: string): TokenFile {
-  return { access_token: token, refresh_token: `refresh-${token}`, expires_at: Date.now() + ms };
-}
-
 /** Genuinely past. The doctor distinguishes this from "expiring in Ns". */
 function expired(token: string): TokenFile {
   return { access_token: token, refresh_token: `refresh-${token}`, expires_at: Date.now() - 600_000 };

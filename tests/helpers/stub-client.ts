@@ -486,7 +486,6 @@ export interface ResponderStubOptions {
 export class StubFromResponder extends StubSpotifyClient {
   /** Read calls the responder declined by returning `undefined`. */
   readonly declined: StubCall[] = [];
-  private readonly responder: LegacyResponder;
   private readonly strict: boolean;
 
   constructor(
@@ -508,7 +507,6 @@ export class StubFromResponder extends StubSpotifyClient {
     } = {},
   ) {
     super({ fetchAllCap: opts.fetchAllCap });
-    this.responder = responder;
     this.strict = opts.strict ?? true;
     this.route('GET', /.*/, {
       respond: (call) => this.answer(call, responder, this.strict),
