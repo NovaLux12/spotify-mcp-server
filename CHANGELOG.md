@@ -5,6 +5,39 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.2.0](https://github.com/NovaLux12/spotify-mcp-server/compare/v3.1.1...v3.2.0) (2026-12-16)
+
+
+### Features
+
+* **discover:** v4 M1 capability catalog and the discover front door ([#1702](https://github.com/NovaLux12/spotify-mcp-server/issues/1702)) ([7d9c66b](https://github.com/NovaLux12/spotify-mcp-server/commit/7d9c66be4f34c35f73b6540f56219d48334110cc))
+
+
+### Bug Fixes
+
+* **annotations:** classify the shaped-read suffix family as read-only ([#1710](https://github.com/NovaLux12/spotify-mcp-server/issues/1710)) ([b1f9927](https://github.com/NovaLux12/spotify-mcp-server/commit/b1f9927d69d9a73be9d892b662c812f068f05a4b))
+* **annotations:** discover is a read — give it readOnlyHint ([#1706](https://github.com/NovaLux12/spotify-mcp-server/issues/1706)) ([4a86eda](https://github.com/NovaLux12/spotify-mcp-server/commit/4a86eda3ae86fa0d37b827e80da8f57df9a68e30))
+* **eval:** restore the pause helper the run loop awaits ([#1705](https://github.com/NovaLux12/spotify-mcp-server/issues/1705)) ([75e8ecd](https://github.com/NovaLux12/spotify-mcp-server/commit/75e8ecd938d3fdec64505f7ee623251ab8e9a37c))
+
+
+### Documentation
+
+* add v4 agent-ergonomics implementation plan ([#1696](https://github.com/NovaLux12/spotify-mcp-server/issues/1696)) ([4756a12](https://github.com/NovaLux12/spotify-mcp-server/commit/4756a12647ae90087ddce1b72dd64840d1607041))
+* **agents:** add the npm run eval row to the command table ([#1704](https://github.com/NovaLux12/spotify-mcp-server/issues/1704)) ([1fb38f3](https://github.com/NovaLux12/spotify-mcp-server/commit/1fb38f35362987ddfe48eec18eda24ac805ef360))
+* document the opt-in discover front door for the 3.2 release ([#1712](https://github.com/NovaLux12/spotify-mcp-server/issues/1712)) ([d1a0f3c](https://github.com/NovaLux12/spotify-mcp-server/commit/d1a0f3ca5d475d808fb07d57e173edcc45eba722))
+* **eval:** record the M1b measurement — discover unchanged on a clean run ([#1707](https://github.com/NovaLux12/spotify-mcp-server/issues/1707)) ([bfd9293](https://github.com/NovaLux12/spotify-mcp-server/commit/bfd92937e1eb7db73a1cdbff1717bf1a9dfb6764))
+
+
+### Tests
+
+* **eval:** M0 agent-ergonomics baseline harness ([#1699](https://github.com/NovaLux12/spotify-mcp-server/issues/1699)) ([7d11112](https://github.com/NovaLux12/spotify-mcp-server/commit/7d11112c3695c764b1894a0dbd6e815ba46e77d7))
+* **mcp.smoke:** pin the dead-token failure kind to auth ([#1709](https://github.com/NovaLux12/spotify-mcp-server/issues/1709)) ([053db9c](https://github.com/NovaLux12/spotify-mcp-server/commit/053db9ca18b544141a08fbf9c902db2ec8c2d447))
+
+
+### Miscellaneous Chores
+
+* **tsconfig:** enable noUnusedLocals and noUnusedParameters ([#1708](https://github.com/NovaLux12/spotify-mcp-server/issues/1708)) ([884eadc](https://github.com/NovaLux12/spotify-mcp-server/commit/884eadc6778fca6530bffcdd336ccda93ea5c946))
+
 ## [3.1.1](https://github.com/NovaLux12/spotify-mcp-server/compare/v3.1.0...v3.1.1) (2026-10-18)
 
 
