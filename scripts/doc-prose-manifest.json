@@ -733,7 +733,7 @@
         "label": "flowchart TD CLI[\"CLI dispatch (src/index.ts)<br/>auth /…"
       },
       {
-        "hash": "80a7256fe8d4d745",
+        "hash": "2206f65a34abb4ef",
         "label": "index.ts wires everything at startup: it creates one Spo…"
       },
       {
@@ -931,6 +931,14 @@
         "label": "What you get by default, and what to do about the rest. …"
       },
       {
+        "hash": "c8bbe581e0c6216b",
+        "label": "3.2"
+      },
+      {
+        "hash": "ce77c2a1058554d1",
+        "label": "3.2 adds the opt-in v4 catalog front door: SPOTIFYMCPV4D…"
+      },
+      {
         "hash": "1b075ebfc764fc8a",
         "label": "3.0 and later"
       },
@@ -1091,7 +1099,7 @@
         "label": "All via env vars — no config file. Only SPOTIFYCLIENTID …"
       },
       {
-        "hash": "742fd50cae55cba1",
+        "hash": "a3332e4fd70cb61d",
         "label": "| Variable | Example | Purpose | |---|---|---| | SPOTIFY…"
       },
       {
@@ -4177,6 +4185,30 @@
         "label": "It refuses what an operator's own gate hides. A module n…"
       },
       {
+        "hash": "d70ff91dc54519a5",
+        "label": "discover The opt-in v4 catalog front door, added by v4 M…"
+      },
+      {
+        "hash": "6dba839eec0d79ab",
+        "label": "Inputs: intent (string, optional, ≥2 chars — what the us…"
+      },
+      {
+        "hash": "c161a9edc32a81e4",
+        "label": "Returns: structuredContent carries query, totalindexed (…"
+      },
+      {
+        "hash": "53e9189fd16a1637",
+        "label": "Every result is executable, not just a name. args carrie…"
+      },
+      {
+        "hash": "448b9364e8528f92",
+        "label": "What it indexes. The live registry of the current sessio…"
+      },
+      {
+        "hash": "c7f641a5fae7a0e0",
+        "label": "M1 does not execute. discover answers which tool to call…"
+      },
+      {
         "hash": "44fec48a11db3610",
         "label": "5.13 Accounts and the acting account (#602)"
       },
@@ -5011,7 +5043,7 @@
         "label": "Summary"
       },
       {
-        "hash": "62fba0f890bbc74c",
+        "hash": "437f9b5db831b5bb",
         "label": "| Variable | Default | Purpose | | --- | --- | --- | | S…"
       },
       {
@@ -7788,9 +7820,9 @@
     }
   ],
   "provenance": {
-    "head": "a85254741a318372379536877f21d01b4102246f",
-    "base": "053db9ca18b544141a08fbf9c902db2ec8c2d447",
-    "upstream": "053db9ca18b544141a08fbf9c902db2ec8c2d447",
+    "head": "e47fa92d0253c95c84409d0431e7408a38d22aa9",
+    "base": "3f1e5ed9d4180e68cf5e7ab38d22c2605aeb8d6e",
+    "upstream": "3f1e5ed9d4180e68cf5e7ab38d22c2605aeb8d6e",
     "behind": false
   },
   "reanchored": [
@@ -7895,6 +7927,15 @@
     },
     {
       "file": "ARCHITECTURE.md",
+      "hash": "80a7256fe8d4d745",
+      "label": "index.ts wires everything at startup: it creates one Spo…",
+      "to": "2206f65a34abb4ef",
+      "toLabel": "index.ts wires everything at startup: it creates one Spo…",
+      "reason": "added the discover alwaysActive/flag-off sentence to the startup wiring paragraph",
+      "date": "2026-12-15"
+    },
+    {
+      "file": "ARCHITECTURE.md",
       "hash": "fb6f14435547de4c",
       "label": "1. Serialization (two-lane) — get/post/put/putRaw/delete…",
       "to": "6bea1c6bfd5d469b",
@@ -7972,6 +8013,15 @@
       "to": "6555776743433e73",
       "toLabel": "Every tool that writes a local file resolves its destina…",
       "reason": "#1580 corrected the write-root paragraph; re-pinned after the rebase",
+      "date": "2026-12-15"
+    },
+    {
+      "file": "docs/configuration.md",
+      "hash": "62fba0f890bbc74c",
+      "label": "| Variable | Default | Purpose | | --- | --- | --- | | S…",
+      "to": "437f9b5db831b5bb",
+      "toLabel": "| Variable | Default | Purpose | | --- | --- | --- | | S…",
+      "reason": "linked the SPOTIFY_MCP_V4_DISCOVER env row to the new SPEC discover contract",
       "date": "2026-12-15"
     },
     {
@@ -8125,6 +8175,15 @@
       "to": "742fd50cae55cba1",
       "toLabel": "| Variable | Example | Purpose | |---|---|---| | SPOTIFY…",
       "reason": "The stats.fm opt-in row hard-coded 49, a number nothing re-derives. The census measures 50 across the four keys in STATSFM_REGISTRATION_KEYS; the row now names tastejukebox and the two Spotify writers (taste_to_playlist, statsfm_jukebox)",
+      "date": "2026-12-15"
+    },
+    {
+      "file": "README.md",
+      "hash": "742fd50cae55cba1",
+      "label": "| Variable | Example | Purpose | |---|---|---| | SPOTIFY…",
+      "to": "a3332e4fd70cb61d",
+      "toLabel": "| Variable | Example | Purpose | |---|---|---| | SPOTIFY…",
+      "reason": "added the SPOTIFY_MCP_V4_DISCOVER row to the README configuration table",
       "date": "2026-12-15"
     },
     {

@@ -671,6 +671,11 @@ const documentedMetadata = new Set([
   'playlist_rows_unreadable', 'playlist_walk_truncated',
   'playlist_walk_truncated_reason', 'playlist_total_after',
   'playlist_total_after_unreadable',
+  // #1702: `total_indexed` is a structuredContent field of `discover`
+  // (src/tools/discover.ts) — the number of capabilities in this session's
+  // catalog. SPEC.md §5.12 names it beside `matched` so a caller can tell a
+  // narrowed catalog from a full one. A payload field, not a parameter.
+  'total_indexed',
 ]);
 /**
  * Range vocabulary (#720). The JSON-example check already rejects a bad

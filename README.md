@@ -15,6 +15,10 @@ A broad Spotify Web API tool surface, plus extras most servers skip. Registratio
 A server started with no `SPOTIFY_MCP_TOOLSETS` registers **131 tools** (150,147 bytes of schema) — the curated default surface (#889). `SPOTIFY_MCP_TOOLSETS=all` registers all **562 tools**, along with **17 fixed resources**, **28 resource templates**, and **14 prompts**. Toolsets and production gates can trim a configured host further; both figures describe a real production `tools/list` after finalizers.
 <!-- END:generated surface-census -->
 
+### 3.2
+
+3.2 adds the opt-in v4 catalog front door: `SPOTIFY_MCP_V4_DISCOVER=1` registers `discover`, a read-only tool that answers "which capability handles this request" with executable matches — the tool name, its schema defaults, the arguments still missing, the evidence ranking used and the expected request cost. It issues no Spotify request and leaves the existing surface unchanged; the contract is in [SPEC.md](SPEC.md#discover).
+
 ### 3.0 and later
 
 **3.0 was the release where the open issue list went to zero** — every epic, every
@@ -177,6 +181,7 @@ All via env vars — no config file. Only `SPOTIFY_CLIENT_ID` is required.
 | `SPOTIFY_MCP_HISTORY` | `1` | Log mutations to JSONL for undo and audit. |
 | `SPOTIFY_MCP_RECEIPTS` | `1` | Persist mutation receipts so `verify_receipt`/`undo_mutation` survive a restart. |
 | `SPOTIFY_MCP_ATTRIBUTION` | `0` | Turn **off** the "Music data supplied by Spotify" footer and the per-row `open.spotify.com` link. On unless set to `0`/`false`/`no`/`off`; the disclosure is mandatory, so only an explicit falsy value removes it. |
+| `SPOTIFY_MCP_V4_DISCOVER` | `1` | Register `discover`, the opt-in v4 catalog front door: it maps an intent in plain words to a tool and callable arguments, read-only and issuing no Spotify request. Off by default — the existing surface is unchanged. See [SPEC.md](SPEC.md#discover). |
 
 Full reference: [docs/configuration.md](docs/configuration.md)
 
